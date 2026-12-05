@@ -594,7 +594,7 @@
                     </button>
                     <button onclick="openImportBallotModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2">
                         <i data-lucide="file-input" class="w-4 h-4"></i>
-                        <span>Import Backup</span>
+                        <span>Import Judge Ballot</span>
                     </button>
                     <button onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs flex items-center gap-2">
                         <i data-lucide="download" class="w-4 h-4"></i>
@@ -723,7 +723,7 @@
         import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // CLOUD PERSISTENCE (FIREBASE) & STATE INITIALIZATION
+        // CLOUD PERSISTENCE (FIREBASE), BROADCAST CHANNEL & STATE INITIALIZATION
         // =========================================================================
         const STORAGE_KEY = 'scorepulse_app_state_v2';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'scorepulse-default';
@@ -735,183 +735,11 @@
         let unsubscribeConfig = null;
         let unsubscribeSubmissions = null;
         let configPushTimer = null;
+        let broadcastChannel = null;
+        let activeChannelEventId = null;
 
         const defaultSampleState = {
-            eventId: 'EVT-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
-            eventTitle: '2026 Tech & Innovation Hackathon',
-            mechanics: [
-                { id: 'm1', name: 'Innovation & Originality', maxPoints: 30, description: 'Uniqueness of the idea and creative problem-solving.' },
-                { id: 'm2', name: 'Technical Execution', maxPoints: 35, description: 'Code quality, working prototype stability, and architecture.' },
-                { id: 'm3', name: 'UI/UX & Design', maxPoints: 20, description: 'Usability, visual polish, and accessibility.' },
-                { id: 'm4', name: 'Pitch & Presentation', maxPoints: 15, description: 'Clarity of delivery, demo flow, and Q&A handling.' }
-            ],
-            groups: [
-                { id: 'g1', name: 'Team Apex', subtitle: 'AI Crop Disease Detector' },
-                { id: 'g2', name: 'Nova Builders', subtitle: 'Decentralized Micro-Grid' },
-                { id: 'g3', name: 'Pixel Craft', subtitle: 'Sign-Language Live Translator' },
-                { id: 'g4', name: 'Quantum Leap', subtitle: 'Smart Traffic Flow Optimizer' }
-            ],
-            judges: [
-                { id: 'JDG-1', name: 'Dr. Elena Rostova', role: 'Lead AI Architect' },
-                { id: 'JDG-2', name: 'Marcus Vance', role: 'Venture Partner' },
-                { id: 'JDG-3', name: 'Sophia Chen', role: 'Head of Product Design' }
-            ],
-            scores: {
-                'JDG-1': {
-                    'g1': { criteria: { m1: 28, m2: 32, m3: 17, m4: 14 }, remarks: 'Strong ML model accuracy during live demo.', updatedAt: Date.now() },
-                    'g2': { criteria: { m1: 25, m2: 30, m3: 16, m4: 13 }, remarks: 'Solid backend simulation, UI needs slight polish.', updatedAt: Date.now() },
-                    'g3': { criteria: { m1: 29, m2: 29, m3: 19, m4: 15 }, remarks: 'Incredible accessibility impact and smooth UX.', updatedAt: Date.now() }
-                },
-                'JDG-2': {
-                    'g1': { criteria: { m1: 27, m2: 31, m3: 18, m4: 15 }, remarks: 'Clear market viability and scalable pitch.', updatedAt: Date.now() },
-                    'g2': { criteria: { m1: 26, m2: 28, m3: 15, m4: 12 }, remarks: 'Great concept, business model needs clarity.', updatedAt: Date.now() },
-                    'g3': { criteria: { m1: 28, m2: 30, m3: 18, m4: 14 }, remarks: 'Very compelling presentation.', updatedAt: Date.now() }
-                }
-            },
-            submissionMeta: {
-                'JDG-1': { submitted: true, submittedAt: Date.now() - 1800000 },
-                'JDG-2': { submitted: true, submittedAt: Date.now() - 900000 }
-            }
-        };
-
-        let appState = {
-            eventId: '',
-            eventTitle: '',
-            mechanics: [],
-            groups: [],
-            judges: [],
-            scores: {},
-            submissionMeta: {}
-        };
-
-        // UI Session State
-        let currentView = 'setup';
-        let currentScoreboardTab = 'leaderboard';
-        let activeJudgeId = null;
-        let activeGroupId = null;
-        let expandedGroupAccordions = new Set();
-        let isJudgePortalMode = false;
-        let isPreviewMode = false;
-        let portalLockedJudgeId = null;
-
-        // =========================================================================
-        // UTF-8 SAFE BASE64 PAYLOAD ENCODING / DECODING (URL FALLBACK)
-        // =========================================================================
-        function encodePayload(obj) {
-            try {
-                const json = JSON.stringify(obj);
-                const bytes = new TextEncoder().encode(json);
-                let bin = '';
-                for (let i = 0; i < bytes.length; i++) {
-                    bin += String.fromCharCode(bytes[i]);
-                }
-                return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-            } catch (e) {
-                console.error('Payload encode error:', e);
-                return '';
-            }
-        }
-
-        function decodePayload(str) {
-            try {
-                let b64 = str.trim().replace(/-/g, '+').replace(/_/g, '/');
-                while (b64.length % 4) b64 += '=';
-                const bin = atob(b64);
-                const bytes = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) {
-                    bytes[i] = bin.charCodeAt(i);
-                }
-                const json = new TextDecoder().decode(bytes);
-                return JSON.parse(json);
-            } catch (e) {
-                console.error('Payload decode error:', e);
-                return null;
-            }
-        }
-
-        function getBaseAppUrl() {
-            return window.location.href.split('#')[0].split('?')[0];
-        }
-
-        function generateEventId() {
-            return 'EVT-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-        }
-
-        function generateJudgeShareUrl(judgeId) {
-            const baseUrl = getBaseAppUrl();
-            const judge = appState.judges.find(j => j.id === judgeId);
-            const fallbackPayload = encodePayload({
-                v: 2,
-                e: appState.eventId,
-                t: appState.eventTitle,
-                m: appState.mechanics,
-                g: appState.groups,
-                j: judge || { id: judgeId, name: 'Judge', role: '' }
-            });
-            return `${baseUrl}?event=${encodeURIComponent(appState.eventId)}&judge=${encodeURIComponent(judgeId)}#d=${fallbackPayload}`;
-        }
-
-        function generateBackupSubmissionCode(judgeId) {
-            const judge = appState.judges.find(j => j.id === judgeId);
-            const payload = {
-                type: 'scorepulse_ballot_v2',
-                eventId: appState.eventId,
-                eventTitle: appState.eventTitle,
-                judgeId: judgeId,
-                judgeName: judge ? judge.name : 'Judge',
-                judgeRole: judge ? (judge.role || '') : '',
-                scores: appState.scores?.[judgeId] || {},
-                submittedAt: Date.now()
-            };
-            return `${getBaseAppUrl()}?event=${encodeURIComponent(appState.eventId)}#submit=${encodePayload(payload)}`;
-        }
-
-        function parseIncomingRoute() {
-            const searchParams = new URLSearchParams(window.location.search);
-            const hashStr = window.location.hash.startsWith('#') ? window.location.hash.substring(1) : '';
-            const hashParams = new URLSearchParams(hashStr);
-
-            return {
-                eventId: searchParams.get('event') || hashParams.get('event'),
-                judgeId: searchParams.get('judge') || hashParams.get('judge'),
-                fallbackData: hashParams.get('d') || searchParams.get('d'),
-                submitData: hashParams.get('submit') || searchParams.get('submit')
-            };
-        }
-
-        // =========================================================================
-        // CLOUD FIRESTORE INITIALIZATION & REAL-TIME LISTENERS
-        // =========================================================================
-        async function initCloudSync() {
-            if (typeof __firebase_config === 'undefined') {
-                setSyncBadge('Local + URL Mode', 'amber');
-                return false;
-            }
-            try {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    cloudUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    cloudUser = cred.user;
-                }
-                cloudSyncEnabled = Boolean(cloudUser && db);
-                if (cloudSyncEnabled) {
-                    setSyncBadge('Cloud Live Sync', 'emerald');
-                }
-                return cloudSyncEnabled;
-            } catch (err) {
-                console.error('Firebase init error:', err);
-                setSyncBadge('Offline / URL Mode', 'amber');
-                return false;
-            }
-        }
-
+// ... existing code ... -->
         function setSyncBadge(label, color) {
             const pill = document.getElementById('syncStatusPill');
             const text = document.getElementById('syncStatusText');
@@ -919,6 +747,8 @@
             text.textContent = label;
             if (color === 'emerald') {
                 pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else if (color === 'blue') {
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
             } else {
                 pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
             }
@@ -949,46 +779,196 @@
                 await performWrite();
             } else {
                 clearTimeout(configPushTimer);
-                configPushTimer = setTimeout(performWrite, 400);
+                configPushTimer = setTimeout(performWrite, 300);
             }
         }
 
-        // Push a specific judge's scores & submission metadata to Firestore
+        // Push a specific judge's scores & submission metadata to Firestore (events/{eventId}/ballots/{judgeId})
         async function syncJudgeSubmissionToCloud(judgeId, isOfficialSubmit = false) {
-            if (!cloudSyncEnabled || !cloudUser || !appState.eventId || !judgeId) return false;
+            if (!appState.eventId || !judgeId) return false;
+
+            const judge = appState.judges.find(j => j.id === judgeId);
+            const existingMeta = appState.submissionMeta?.[judgeId] || {};
+            const submittedFlag = isOfficialSubmit ? true : Boolean(existingMeta.submitted);
+            const submittedAt = isOfficialSubmit ? Date.now() : (existingMeta.submittedAt || Date.now());
+            const judgeScores = appState.scores?.[judgeId] || {};
+
+            // 1. Always write to isolated localStorage key + BroadcastChannel for instant same-browser multi-tab sync
             try {
-                const judge = appState.judges.find(j => j.id === judgeId);
-                const subDocId = `${appState.eventId}__${judgeId}`;
-                const subDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_submissions', subDocId);
+                const isolatedBallotKey = `scorepulse_ballot_${appState.eventId}_${judgeId}`;
+                const localPayload = {
+                    eventId: appState.eventId,
+                    judgeId,
+                    judgeName: judge ? judge.name : 'Judge',
+                    judgeRole: judge ? (judge.role || '') : '',
+                    scores: judgeScores,
+                    submitted: submittedFlag,
+                    submittedAt,
+                    updatedAt: Date.now()
+                };
+                localStorage.setItem(isolatedBallotKey, JSON.stringify(localPayload));
+                if (broadcastChannel) {
+                    broadcastChannel.postMessage({ type: 'BALLOT_UPDATED', payload: localPayload });
+                }
+            } catch (e) {
+                console.warn('Local tab sync warning:', e);
+            }
 
-                const existingMeta = appState.submissionMeta?.[judgeId] || {};
-                const submittedFlag = isOfficialSubmit ? true : Boolean(existingMeta.submitted);
-                const submittedAt = isOfficialSubmit ? Date.now() : (existingMeta.submittedAt || Date.now());
-
-                await setDoc(subDocRef, {
+            // 2. Write to Firebase Firestore shared room ballot document
+            if (!cloudSyncEnabled || !cloudUser) return false;
+            setSyncBadge('Syncing...', 'blue');
+            try {
+                const ballotDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId, 'ballots', judgeId);
+                await setDoc(ballotDocRef, {
                     eventId: appState.eventId,
                     judgeId: judgeId,
                     judgeName: judge ? judge.name : 'Judge',
                     judgeRole: judge ? (judge.role || '') : '',
-                    scoresJson: JSON.stringify(appState.scores?.[judgeId] || {}),
+                    scoresJson: JSON.stringify(judgeScores),
                     submitted: submittedFlag,
                     submittedAt: submittedAt,
                     updatedAt: Date.now()
                 }, { merge: true });
 
+                setSyncBadge('Live Cloud Synced', 'emerald');
                 return true;
             } catch (err) {
                 console.error('Error syncing judge submission:', err);
+                setSyncBadge('Offline Local Mode', 'amber');
                 return false;
             }
         }
 
+        // Helper to merge an incoming judge ballot (from Firestore, storage event, or BroadcastChannel)
+        function applyIncomingJudgeBallot(data, notifyOrganizer = false) {
+            if (!data || data.eventId !== appState.eventId || !data.judgeId) return false;
+
+            // In Judge Portal Mode, do not overwrite the active judge's own in-progress inputs
+            if (isJudgePortalMode && data.judgeId === portalLockedJudgeId) {
+                if (data.submitted && !appState.submissionMeta?.[data.judgeId]?.submitted) {
+                    if (!appState.submissionMeta) appState.submissionMeta = {};
+                    appState.submissionMeta[data.judgeId] = {
+                        submitted: true,
+                        submittedAt: data.submittedAt || Date.now()
+                    };
+                    return true;
+                }
+                return false;
+            }
+
+            let parsedScores = {};
+            if (data.scores && typeof data.scores === 'object') {
+                parsedScores = data.scores;
+            } else if (data.scoresJson) {
+                try {
+                    parsedScores = JSON.parse(data.scoresJson);
+                } catch (e) {
+                    parsedScores = {};
+                }
+            }
+
+            const prevMeta = appState.submissionMeta?.[data.judgeId] || {};
+            const prevUpdated = prevMeta.updatedAt || 0;
+            const incomingUpdated = data.updatedAt || data.submittedAt || Date.now();
+            const newlySubmitted = Boolean(data.submitted) && (!prevMeta.submitted || incomingUpdated > prevUpdated);
+
+            if (!appState.judges.some(j => j.id === data.judgeId) && data.judgeName) {
+                appState.judges.push({
+                    id: data.judgeId,
+                    name: data.judgeName,
+                    role: data.judgeRole || ''
+                });
+            }
+
+            appState.scores[data.judgeId] = parsedScores;
+            if (!appState.submissionMeta) appState.submissionMeta = {};
+            appState.submissionMeta[data.judgeId] = {
+                submitted: Boolean(data.submitted),
+                submittedAt: data.submittedAt || incomingUpdated,
+                updatedAt: incomingUpdated
+            };
+
+            if (notifyOrganizer && !isJudgePortalMode && newlySubmitted) {
+                const jObj = appState.judges.find(j => j.id === data.judgeId);
+                const jName = jObj ? jObj.name : (data.judgeName || 'A judge');
+                showToast(`${jName} just submitted their scores!`);
+            }
+
+            return true;
+        }
+
+        // Same-Browser Multi-Tab Listener (BroadcastChannel + localStorage storage event)
+        function setupLocalTabSync(targetEventId) {
+            if (!targetEventId) return;
+            if (activeChannelEventId !== targetEventId) {
+                if (broadcastChannel) broadcastChannel.close();
+                activeChannelEventId = targetEventId;
+                if (typeof BroadcastChannel !== 'undefined') {
+                    broadcastChannel = new BroadcastChannel(`scorepulse_${targetEventId}`);
+                    broadcastChannel.onmessage = (event) => {
+                        const msg = event.data;
+                        if (!msg) return;
+                        if (msg.type === 'BALLOT_UPDATED' && msg.payload) {
+                            if (applyIncomingJudgeBallot(msg.payload, true)) {
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                                syncSelections();
+                                renderAll();
+                            }
+                        } else if (msg.type === 'CONFIG_UPDATED' && msg.payload && isJudgePortalMode) {
+                            appState.eventTitle = msg.payload.eventTitle || appState.eventTitle;
+                            if (Array.isArray(msg.payload.mechanics)) appState.mechanics = msg.payload.mechanics;
+                            if (Array.isArray(msg.payload.groups)) appState.groups = msg.payload.groups;
+                            if (Array.isArray(msg.payload.judges)) appState.judges = msg.payload.judges;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                            syncSelections();
+                            applyPortalChromeVisibility();
+                            renderAll();
+                        }
+                    };
+                }
+            }
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (!e.key || !e.newValue || !appState.eventId) return;
+            const ballotPrefix = `scorepulse_ballot_${appState.eventId}_`;
+            if (e.key.startsWith(ballotPrefix)) {
+                try {
+                    const data = JSON.parse(e.newValue);
+                    if (applyIncomingJudgeBallot(data, true)) {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                        syncSelections();
+                        renderAll();
+                    }
+                } catch (err) {
+                    console.error('Storage ballot parse error:', err);
+                }
+            } else if (e.key === `scorepulse_config_${appState.eventId}` && isJudgePortalMode) {
+                try {
+                    const cfg = JSON.parse(e.newValue);
+                    appState.eventTitle = cfg.eventTitle || appState.eventTitle;
+                    if (Array.isArray(cfg.mechanics)) appState.mechanics = cfg.mechanics;
+                    if (Array.isArray(cfg.groups)) appState.groups = cfg.groups;
+                    if (Array.isArray(cfg.judges)) appState.judges = cfg.judges;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    syncSelections();
+                    applyPortalChromeVisibility();
+                    renderAll();
+                } catch (err) {
+                    console.error('Storage config parse error:', err);
+                }
+            }
+        });
+
         // Subscribe to real-time updates for the active event room
         function subscribeToCloudEventRoom(targetEventId) {
+            setupLocalTabSync(targetEventId);
             if (!cloudSyncEnabled || !cloudUser || !targetEventId) return;
 
             if (unsubscribeConfig) unsubscribeConfig();
             if (unsubscribeSubmissions) unsubscribeSubmissions();
+
+            let initialSnapshotLoaded = false;
 
             // 1. Listen to Event Config (Mechanics, Groups, Judges, Title)
             const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', targetEventId);
@@ -996,8 +976,6 @@
                 if (!snap.exists()) return;
                 const remote = snap.data();
 
-                // In Judge Portal Mode, always trust organizer's remote mechanics/groups/judges
-                // In Organizer Mode, adopt remote changes if remote timestamp is newer or we just joined
                 if (isJudgePortalMode) {
                     appState.eventId = remote.eventId || targetEventId;
                     appState.eventTitle = remote.eventTitle || appState.eventTitle;
@@ -1014,54 +992,17 @@
                 console.error('Config listener error:', err);
             });
 
-            // 2. Listen to All Judge Submissions for this Event
-            const submissionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'scorepulse_submissions');
-            unsubscribeSubmissions = onSnapshot(submissionsCol, (snapshot) => {
+            // 2. Listen to All Judge Ballots under events/{eventId}/ballots/{judgeId}
+            const ballotsCol = collection(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', targetEventId, 'ballots');
+            unsubscribeSubmissions = onSnapshot(ballotsCol, (snapshot) => {
                 let hasUpdates = false;
                 snapshot.forEach((docSnap) => {
                     const data = docSnap.data();
-                    if (data.eventId !== targetEventId || !data.judgeId) return;
-
-                    // If we are in Judge Portal Mode, do not overwrite our own active in-progress typing with older remote state
-                    if (isJudgePortalMode && data.judgeId === portalLockedJudgeId) {
-                        if (data.submitted && !appState.submissionMeta?.[data.judgeId]?.submitted) {
-                            if (!appState.submissionMeta) appState.submissionMeta = {};
-                            appState.submissionMeta[data.judgeId] = {
-                                submitted: true,
-                                submittedAt: data.submittedAt || Date.now()
-                            };
-                            hasUpdates = true;
-                        }
-                        return;
+                    if (applyIncomingJudgeBallot(data, initialSnapshotLoaded)) {
+                        hasUpdates = true;
                     }
-
-                    // Parse incoming scoresJson
-                    let parsedScores = {};
-                    if (data.scoresJson) {
-                        try {
-                            parsedScores = JSON.parse(data.scoresJson);
-                        } catch (e) {
-                            parsedScores = {};
-                        }
-                    }
-
-                    // Ensure judge exists in local list if they submitted via link
-                    if (!appState.judges.some(j => j.id === data.judgeId) && data.judgeName) {
-                        appState.judges.push({
-                            id: data.judgeId,
-                            name: data.judgeName,
-                            role: data.judgeRole || ''
-                        });
-                    }
-
-                    appState.scores[data.judgeId] = parsedScores;
-                    if (!appState.submissionMeta) appState.submissionMeta = {};
-                    appState.submissionMeta[data.judgeId] = {
-                        submitted: Boolean(data.submitted),
-                        submittedAt: data.submittedAt || data.updatedAt || Date.now()
-                    };
-                    hasUpdates = true;
                 });
+                initialSnapshotLoaded = true;
 
                 if (hasUpdates) {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1069,1177 +1010,32 @@
                     renderAll();
                 }
             }, (err) => {
-                console.error('Submissions listener error:', err);
+                console.error('Ballots listener error:', err);
             });
         }
-
-        // =========================================================================
-        // APPLICATION BOOTSTRAP & ROUTE HANDLING
-        // =========================================================================
-        async function initApp() {
-            const route = parseIncomingRoute();
-
-            // Load local cache first
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    appState = JSON.parse(saved);
-                    if (!appState.eventId) appState.eventId = generateEventId();
-                    if (!appState.submissionMeta) appState.submissionMeta = {};
-                } catch (e) {
-                    appState = JSON.parse(JSON.stringify(defaultSampleState));
-                }
-            } else {
-                appState = JSON.parse(JSON.stringify(defaultSampleState));
-            }
-
-            // Handle backup submission link (#submit=...)
-            if (route.submitData) {
-                mergeBackupSubmissionPayload(route.submitData);
-                history.replaceState(null, '', window.location.pathname + (route.eventId ? `?event=${encodeURIComponent(route.eventId)}` : ''));
-            }
-
-            // Handle personalized Judge Link (?event=EVT-XXXX&judge=JDG-1#d=...)
-            if (route.judgeId) {
-                if (route.eventId) {
-                    appState.eventId = route.eventId;
-                }
-                if (route.fallbackData) {
-                    const decoded = decodePayload(route.fallbackData);
-                    if (decoded && Array.isArray(decoded.m) && Array.isArray(decoded.g)) {
-                        appState.eventId = decoded.e || appState.eventId || generateEventId();
-                        appState.eventTitle = decoded.t || appState.eventTitle || 'Competition Event';
-                        appState.mechanics = decoded.m;
-                        appState.groups = decoded.g;
-
-                        // Clear sample scores from other judges when opening a fresh judge link on a clean device
-                        const preservedMyScores = appState.scores?.[route.judgeId] || {};
-                        appState.scores = { [route.judgeId]: preservedMyScores };
-
-                        const incomingJudge = decoded.j || { id: route.judgeId, name: 'Judge', role: '' };
-                        const existingIdx = appState.judges.findIndex(j => j.id === incomingJudge.id);
-                        if (existingIdx > -1) {
-                            appState.judges[existingIdx] = { ...appState.judges[existingIdx], ...incomingJudge };
-                        } else {
-                            appState.judges = [incomingJudge];
-                        }
-                    }
-                }
-
-                isJudgePortalMode = true;
-                isPreviewMode = false;
-                portalLockedJudgeId = route.judgeId;
-                activeJudgeId = route.judgeId;
-            } else if (route.eventId) {
-                appState.eventId = route.eventId;
-            }
-
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-
-            // Initialize Cloud Sync & subscribe to room
-            const connected = await initCloudSync();
-            if (connected && appState.eventId) {
-                if (!isJudgePortalMode) {
-                    await syncEventConfigToCloud(true);
-                    // Also seed initial sample judge scores to cloud if present
-                    for (const jId of Object.keys(appState.scores || {})) {
-                        if (Object.keys(appState.scores[jId] || {}).length > 0) {
-                            await syncJudgeSubmissionToCloud(jId, Boolean(appState.submissionMeta?.[jId]?.submitted));
-                        }
-                    }
-                }
-                subscribeToCloudEventRoom(appState.eventId);
-            }
-
-            syncSelections();
-            applyPortalChromeVisibility();
-            renderAll();
-
-            if (isJudgePortalMode) {
-                switchView('judge');
-            } else if (route.submitData) {
-                switchView('scoreboard');
-            } else {
-                switchView('setup');
-            }
-        }
-
+// ... existing code ... -->
         function saveState(pushConfigToCloud = true) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             updateGlobalHeader();
             if (pushConfigToCloud && !isJudgePortalMode) {
+                try {
+                    const cfgPayload = {
+                        eventId: appState.eventId,
+                        eventTitle: appState.eventTitle,
+                        mechanics: appState.mechanics,
+                        groups: appState.groups,
+                        judges: appState.judges,
+                        updatedAt: Date.now()
+                    };
+                    localStorage.setItem(`scorepulse_config_${appState.eventId}`, JSON.stringify(cfgPayload));
+                    if (broadcastChannel) {
+                        broadcastChannel.postMessage({ type: 'CONFIG_UPDATED', payload: cfgPayload });
+                    }
+                } catch (e) {}
                 syncEventConfigToCloud(false);
             }
         }
-
-        function syncSelections() {
-            if (isJudgePortalMode && portalLockedJudgeId) {
-                activeJudgeId = portalLockedJudgeId;
-            } else if (appState.judges.length > 0) {
-                if (!activeJudgeId || !appState.judges.some(j => j.id === activeJudgeId)) {
-                    activeJudgeId = appState.judges[0].id;
-                }
-            } else {
-                activeJudgeId = null;
-            }
-
-            if (appState.groups.length > 0) {
-                if (!activeGroupId || !appState.groups.some(g => g.id === activeGroupId)) {
-                    activeGroupId = appState.groups[0].id;
-                }
-            } else {
-                activeGroupId = null;
-            }
-        }
-
-        // =========================================================================
-        // JUDGE PORTAL MODE & ORGANIZER PREVIEW CONTROLS
-        // =========================================================================
-        function applyPortalChromeVisibility() {
-            const mainNav = document.getElementById('mainNavTabs');
-            const portalHeaderBar = document.getElementById('judgePortalHeaderBar');
-            const exitPreviewBtn = document.getElementById('exitPreviewBtn');
-            const portalBanner = document.getElementById('judgePortalBanner');
-            const judgeSelect = document.getElementById('activeJudgeSelect');
-            const lockedNameEl = document.getElementById('activeJudgeLockedName');
-            const orgShareActions = document.getElementById('organizerJudgeShareActions');
-            const warningSetupBtn = document.getElementById('warningGoSetupBtn');
-
-            if (isJudgePortalMode && portalLockedJudgeId) {
-                const judge = appState.judges.find(j => j.id === portalLockedJudgeId);
-                const judgeName = judge ? judge.name : portalLockedJudgeId;
-
-                mainNav.classList.add('hidden');
-                portalHeaderBar.classList.remove('hidden');
-                portalHeaderBar.classList.add('flex');
-                document.getElementById('portalHeaderJudgeName').textContent = judgeName;
-
-                if (isPreviewMode) {
-                    exitPreviewBtn.classList.remove('hidden');
-                    exitPreviewBtn.classList.add('inline-flex');
-                } else {
-                    exitPreviewBtn.classList.add('hidden');
-                    exitPreviewBtn.classList.remove('inline-flex');
-                }
-
-                portalBanner.classList.remove('hidden');
-                document.getElementById('portalWelcomeHeading').textContent = `Welcome, ${judgeName}`;
-
-                judgeSelect.classList.add('hidden');
-                lockedNameEl.textContent = judgeName;
-                lockedNameEl.classList.remove('hidden');
-                orgShareActions.classList.add('hidden');
-                if (warningSetupBtn) warningSetupBtn.classList.add('hidden');
-            } else {
-                mainNav.classList.remove('hidden');
-                portalHeaderBar.classList.add('hidden');
-                portalHeaderBar.classList.remove('flex');
-
-                portalBanner.classList.add('hidden');
-                judgeSelect.classList.remove('hidden');
-                lockedNameEl.classList.add('hidden');
-                orgShareActions.classList.remove('hidden');
-                if (warningSetupBtn) warningSetupBtn.classList.remove('hidden');
-            }
-        }
-
-        window.previewJudgePortal = function(judgeId) {
-            if (!judgeId) return;
-            isJudgePortalMode = true;
-            isPreviewMode = true;
-            portalLockedJudgeId = judgeId;
-            activeJudgeId = judgeId;
-            applyPortalChromeVisibility();
-            switchView('judge');
-            const judge = appState.judges.find(j => j.id === judgeId);
-            showToast(`Previewing portal for ${judge ? judge.name : 'Judge'}`);
-        };
-
-        window.exitJudgePortalMode = function() {
-            isJudgePortalMode = false;
-            isPreviewMode = false;
-            portalLockedJudgeId = null;
-            applyPortalChromeVisibility();
-            renderAll();
-            switchView('setup');
-            showToast('Returned to Organizer View');
-        };
-
-        // =========================================================================
-        // SHAREABLE JUDGE LINKS & INVITE COPY HELPERS
-        // =========================================================================
-        function copyToClipboard(text, message) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                if (message) showToast(message);
-            } catch (e) {
-                showToast('Could not copy automatically. Please copy manually.', 'error');
-            }
-            document.body.removeChild(ta);
-        }
-
-        window.copyJudgeShareLink = function(judgeId) {
-            const judge = appState.judges.find(j => j.id === judgeId);
-            if (!judge) return;
-            syncEventConfigToCloud(true);
-            const link = generateJudgeShareUrl(judgeId);
-            copyToClipboard(link, `Copied unique link for ${judge.name}!`);
-        };
-
-        window.copyJudgeInviteMessage = function(judgeId) {
-            const judge = appState.judges.find(j => j.id === judgeId);
-            if (!judge) return;
-            syncEventConfigToCloud(true);
-            const link = generateJudgeShareUrl(judgeId);
-            const eventName = appState.eventTitle || 'Competition Event';
-            const msg = `Hi ${judge.name},\n\nYou are invited to judge "${eventName}". Please open your personalized judging link below to submit your scores:\n${link}`;
-            copyToClipboard(msg, `Copied invite message for ${judge.name}!`);
-        };
-
-        window.openShareLinksModal = function() {
-            syncEventConfigToCloud(true);
-            document.getElementById('modalEventIdBadge').textContent = appState.eventId;
-            const body = document.getElementById('shareLinksModalBody');
-
-            if (appState.judges.length === 0) {
-                body.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No judges added yet. Add judges in the Panel of Judges section to generate their unique links.</div>`;
-            } else {
-                body.innerHTML = appState.judges.map(j => {
-                    const link = generateJudgeShareUrl(j.id);
-                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
-                    const meta = appState.submissionMeta?.[j.id];
-                    const isSubmitted = Boolean(meta?.submitted);
-
-                    return `
-                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-sm text-slate-900">${escapeHTML(j.name)}</span>
-                                    ${j.role ? `<span class="text-xs text-slate-500">(${escapeHTML(j.role)})</span>` : ''}
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-700">
-                                        ${scoredCount}/${appState.groups.length} Groups
-                                    </span>
-                                    ${isSubmitted
-                                        ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Submitted</span>`
-                                        : `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Waiting for Ballot</span>`
-                                    }
-                                </div>
-                            </div>
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                <input type="text" readonly value="${escapeHTML(link)}"
-                                    class="flex-1 text-xs font-mono bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-600 focus:outline-none">
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button onclick="copyJudgeShareLink('${j.id}')" class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition flex items-center justify-center gap-1.5">
-                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                        <span>Copy Link</span>
-                                    </button>
-                                    <button onclick="copyJudgeInviteMessage('${j.id}')" class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition flex items-center justify-center gap-1.5" title="Copy Invite Message">
-                                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
-                                        <span>Invite</span>
-                                    </button>
-                                    <button onclick="closeShareLinksModal(); previewJudgePortal('${j.id}')" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition" title="Preview Judge View">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const modal = document.getElementById('shareLinksModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        };
-
-        window.closeShareLinksModal = function() {
-            const modal = document.getElementById('shareLinksModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.copyAllJudgeInvites = function() {
-            if (appState.judges.length === 0) {
-                showToast('No judges available', 'error');
-                return;
-            }
-            syncEventConfigToCloud(true);
-            const eventName = appState.eventTitle || 'Competition Event';
-            const lines = [
-                `Judging Links — ${eventName}`,
-                `Please open your personalized judging link below to submit your scores:\n`
-            ];
-            appState.judges.forEach(j => {
-                lines.push(`• ${j.name}${j.role ? ` (${j.role})` : ''}:`);
-                lines.push(`  ${generateJudgeShareUrl(j.id)}\n`);
-            });
-            copyToClipboard(lines.join('\n'), 'Copied all judge invite messages!');
-        };
-
-        // =========================================================================
-        // BACKUP BALLOT IMPORT / EXPORT HELPERS
-        // =========================================================================
-        window.openImportBallotModal = function() {
-            document.getElementById('importBallotInput').value = '';
-            const modal = document.getElementById('importBallotModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('importBallotInput').focus(), 50);
-            lucide.createIcons();
-        };
-
-        window.closeImportBallotModal = function() {
-            const modal = document.getElementById('importBallotModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.processImportedBallotFromModal = function() {
-            const raw = document.getElementById('importBallotInput').value.trim();
-            if (!raw) {
-                showToast('Please paste a submission link or backup ballot code.', 'error');
-                return;
-            }
-            let token = raw;
-            if (raw.includes('#submit=')) {
-                token = raw.split('#submit=')[1].split('&')[0];
-            } else if (raw.includes('?submit=')) {
-                token = raw.split('?submit=')[1].split('&')[0];
-            }
-            if (mergeBackupSubmissionPayload(token)) {
-                closeImportBallotModal();
-                renderAll();
-                switchView('scoreboard');
-            }
-        };
-
-        function mergeBackupSubmissionPayload(encodedToken) {
-            const payload = decodePayload(encodedToken);
-            if (!payload || payload.type !== 'scorepulse_ballot_v2' || !payload.judgeId || !payload.scores) {
-                showToast('Invalid submission link or backup code.', 'error');
-                return false;
-            }
-
-            let targetJudge = appState.judges.find(j => j.id === payload.judgeId);
-            if (!targetJudge) {
-                targetJudge = {
-                    id: payload.judgeId,
-                    name: payload.judgeName || 'Imported Judge',
-                    role: payload.judgeRole || ''
-                };
-                appState.judges.push(targetJudge);
-            }
-
-            if (!appState.scores[targetJudge.id]) appState.scores[targetJudge.id] = {};
-            let mergedCount = 0;
-            Object.keys(payload.scores).forEach(gId => {
-                if (appState.groups.some(g => g.id === gId)) {
-                    appState.scores[targetJudge.id][gId] = payload.scores[gId];
-                    mergedCount++;
-                }
-            });
-
-            if (!appState.submissionMeta) appState.submissionMeta = {};
-            appState.submissionMeta[targetJudge.id] = {
-                submitted: true,
-                submittedAt: payload.submittedAt || Date.now()
-            };
-
-            saveState(true);
-            syncJudgeSubmissionToCloud(targetJudge.id, true);
-            showToast(`Merged ${mergedCount} group score(s) from ${targetJudge.name}!`);
-            return true;
-        }
-
-        window.closeJudgeSubmittedModal = function() {
-            const modal = document.getElementById('judgeSubmittedModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.copyBackupSubmissionCode = function() {
-            const val = document.getElementById('backupSubmissionField').value;
-            copyToClipboard(val, 'Copied backup submission link!');
-        };
-
-        // =========================================================================
-        // NAVIGATION & UI UTILITIES
-        // =========================================================================
-        window.switchView = function(viewName) {
-            currentView = viewName;
-            ['setup', 'judge', 'scoreboard'].forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                const btn = document.getElementById(`nav-${v}`);
-                if (v === viewName) {
-                    el.classList.remove('hidden');
-                    btn.classList.add('bg-white', 'text-brand-600', 'shadow-xs');
-                    btn.classList.remove('text-slate-600', 'hover:text-slate-900');
-                } else {
-                    el.classList.add('hidden');
-                    btn.classList.remove('bg-white', 'text-brand-600', 'shadow-xs');
-                    btn.classList.add('text-slate-600', 'hover:text-slate-900');
-                }
-            });
-
-            if (viewName === 'judge') renderJudgeView();
-            if (viewName === 'scoreboard') renderScoreboardView();
-            lucide.createIcons();
-        };
-
-        window.switchScoreboardTab = function(tabName) {
-            currentScoreboardTab = tabName;
-            ['leaderboard', 'per-group', 'per-mechanic'].forEach(t => {
-                const panel = document.getElementById(`sb-panel-${t}`);
-                const btn = document.getElementById(`sb-tab-${t}`);
-                if (t === tabName) {
-                    panel.classList.remove('hidden');
-                    btn.classList.add('bg-brand-600', 'text-white', 'shadow-xs');
-                    btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200', 'hover:bg-slate-50');
-                } else {
-                    panel.classList.add('hidden');
-                    btn.classList.remove('bg-brand-600', 'text-white', 'shadow-xs');
-                    btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200', 'hover:bg-slate-50');
-                }
-            });
-        };
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const colors = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
-            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
-            const iconColor = type === 'error' ? 'text-white' : 'text-emerald-400';
-
-            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
-            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i><span>${escapeHTML(message)}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        let confirmCallback = null;
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            confirmCallback = onConfirm;
-            const modal = document.getElementById('confirmModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        window.closeConfirmModal = function() {
-            const modal = document.getElementById('confirmModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            confirmCallback = null;
-        };
-
-        document.getElementById('confirmProceedBtn').addEventListener('click', () => {
-            if (confirmCallback) confirmCallback();
-            closeConfirmModal();
-        });
-
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function generateId(prefix) {
-            return prefix + '_' + Math.random().toString(36).substring(2, 8);
-        }
-
-        function getTotalMaxPoints() {
-            return appState.mechanics.reduce((sum, m) => sum + Number(m.maxPoints || 0), 0);
-        }
-
-        function formatRelativeTime(ts) {
-            if (!ts) return '';
-            const diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
-            if (diffSec < 60) return 'just now';
-            const diffMin = Math.floor(diffSec / 60);
-            if (diffMin < 60) return `${diffMin}m ago`;
-            const diffHr = Math.floor(diffMin / 60);
-            if (diffHr < 24) return `${diffHr}h ago`;
-            return new Date(ts).toLocaleDateString();
-        }
-
-        function updateGlobalHeader() {
-            const title = appState.eventTitle.trim() || 'Untitled Event';
-            document.getElementById('headerEventTitle').textContent = title;
-            document.getElementById('scoreboardEventTitle').textContent = title;
-            const roomPill = document.getElementById('setupEventIdPill');
-            if (roomPill) roomPill.textContent = `Room: ${appState.eventId}`;
-
-            const expectedBallots = appState.judges.length * appState.groups.length;
-            let submittedBallots = 0;
-            appState.judges.forEach(j => {
-                appState.groups.forEach(g => {
-                    if (isGroupScoredByJudge(j.id, g.id)) submittedBallots++;
-                });
-            });
-            document.getElementById('navJudgeBadge').textContent = `${submittedBallots}/${expectedBallots}`;
-        }
-
-        // =========================================================================
-        // VIEW 1: SETUP & MECHANICS LOGIC
-        // =========================================================================
-        window.updateEventTitle = function(val) {
-            appState.eventTitle = val;
-            saveState(true);
-        };
-
-        window.loadSampleDataPrompt = function() {
-            openConfirmModal(
-                'Load Sample Competition Data?',
-                'This will create a fresh sample event room with mechanics, groups, judges, and sample scores.',
-                async () => {
-                    const freshSample = JSON.parse(JSON.stringify(defaultSampleState));
-                    freshSample.eventId = generateEventId();
-                    appState = freshSample;
-                    syncSelections();
-                    saveState(true);
-                    if (cloudSyncEnabled) {
-                        await syncEventConfigToCloud(true);
-                        for (const jId of Object.keys(appState.scores || {})) {
-                            await syncJudgeSubmissionToCloud(jId, Boolean(appState.submissionMeta?.[jId]?.submitted));
-                        }
-                        subscribeToCloudEventRoom(appState.eventId);
-                    }
-                    renderAll();
-                    showToast('Sample event loaded & synced');
-                }
-            );
-        };
-
-        window.resetAllPrompt = function() {
-            openConfirmModal(
-                'Start a Brand New Event?',
-                'This will create a new event room and clear all current mechanics, groups, judges, and scores.',
-                async () => {
-                    appState = {
-                        eventId: generateEventId(),
-                        eventTitle: 'New Competition Event',
-                        mechanics: [],
-                        groups: [],
-                        judges: [],
-                        scores: {},
-                        submissionMeta: {}
-                    };
-                    syncSelections();
-                    saveState(true);
-                    if (cloudSyncEnabled) {
-                        await syncEventConfigToCloud(true);
-                        subscribeToCloudEventRoom(appState.eventId);
-                    }
-                    renderAll();
-                    showToast('Created new empty event room');
-                }
-            );
-        };
-
-        // --- Mechanics CRUD ---
-        window.saveMechanic = function(e) {
-            e.preventDefault();
-            const id = document.getElementById('editMechanicId').value;
-            const name = document.getElementById('mechName').value.trim();
-            const maxPoints = Number(document.getElementById('mechMax').value);
-            const description = document.getElementById('mechDesc').value.trim();
-            if (!name || maxPoints <= 0) return;
-
-            if (id) {
-                const idx = appState.mechanics.findIndex(m => m.id === id);
-                if (idx > -1) {
-                    appState.mechanics[idx] = { id, name, maxPoints, description };
-                    showToast('Mechanic updated');
-                }
-            } else {
-                appState.mechanics.push({ id: generateId('m'), name, maxPoints, description });
-                showToast('Mechanic added');
-            }
-
-            cancelEditMechanic();
-            saveState(true);
-            renderSetupView();
-        };
-
-        window.editMechanic = function(id) {
-            const m = appState.mechanics.find(item => item.id === id);
-            if (!m) return;
-            document.getElementById('editMechanicId').value = m.id;
-            document.getElementById('mechName').value = m.name;
-            document.getElementById('mechMax').value = m.maxPoints;
-            document.getElementById('mechDesc').value = m.description || '';
-            document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Save</span>`;
-            document.getElementById('mechCancelEditBtn').classList.remove('hidden');
-            document.getElementById('mechName').focus();
-            lucide.createIcons();
-        };
-
-        window.cancelEditMechanic = function() {
-            document.getElementById('editMechanicId').value = '';
-            document.getElementById('mechanicForm').reset();
-            document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>`;
-            document.getElementById('mechCancelEditBtn').classList.add('hidden');
-            lucide.createIcons();
-        };
-
-        window.deleteMechanic = function(id) {
-            openConfirmModal('Delete Mechanic?', 'Existing scores for this criterion will also be removed.', () => {
-                appState.mechanics = appState.mechanics.filter(m => m.id !== id);
-                Object.keys(appState.scores).forEach(jId => {
-                    Object.keys(appState.scores[jId]).forEach(gId => {
-                        if (appState.scores[jId][gId]?.criteria) {
-                            delete appState.scores[jId][gId].criteria[id];
-                        }
-                    });
-                });
-                saveState(true);
-                renderSetupView();
-                showToast('Mechanic deleted');
-            });
-        };
-
-        // --- Groups CRUD ---
-        window.saveGroup = function(e) {
-            e.preventDefault();
-            const id = document.getElementById('editGroupId').value;
-            const name = document.getElementById('groupName').value.trim();
-            const subtitle = document.getElementById('groupSubtitle').value.trim();
-            if (!name) return;
-
-            if (id) {
-                const idx = appState.groups.findIndex(g => g.id === id);
-                if (idx > -1) {
-                    appState.groups[idx] = { id, name, subtitle };
-                    showToast('Group updated');
-                }
-            } else {
-                appState.groups.push({ id: generateId('g'), name, subtitle });
-                showToast('Group added');
-            }
-
-            cancelEditGroup();
-            syncSelections();
-            saveState(true);
-            renderSetupView();
-        };
-
-        window.editGroup = function(id) {
-            const g = appState.groups.find(item => item.id === id);
-            if (!g) return;
-            document.getElementById('editGroupId').value = g.id;
-            document.getElementById('groupName').value = g.name;
-            document.getElementById('groupSubtitle').value = g.subtitle || '';
-            document.getElementById('groupSubmitBtn').textContent = 'Save';
-            document.getElementById('groupCancelEditBtn').classList.remove('hidden');
-            document.getElementById('groupName').focus();
-        };
-
-        window.cancelEditGroup = function() {
-            document.getElementById('editGroupId').value = '';
-            document.getElementById('groupForm').reset();
-            document.getElementById('groupSubmitBtn').textContent = 'Add';
-            document.getElementById('groupCancelEditBtn').classList.add('hidden');
-        };
-
-        window.deleteGroup = function(id) {
-            openConfirmModal('Remove Group?', 'All judge scores recorded for this group will be deleted.', () => {
-                appState.groups = appState.groups.filter(g => g.id !== id);
-                Object.keys(appState.scores).forEach(jId => {
-                    delete appState.scores[jId][id];
-                });
-                syncSelections();
-                saveState(true);
-                renderSetupView();
-                showToast('Group removed');
-            });
-        };
-
-        // --- Judges CRUD ---
-        window.saveJudge = function(e) {
-            e.preventDefault();
-            const id = document.getElementById('editJudgeId').value;
-            const name = document.getElementById('judgeName').value.trim();
-            const role = document.getElementById('judgeRole').value.trim();
-            if (!name) return;
-
-            if (id) {
-                const idx = appState.judges.findIndex(j => j.id === id);
-                if (idx > -1) {
-                    appState.judges[idx] = { id, name, role };
-                    showToast('Judge updated');
-                }
-            } else {
-                const nextNum = appState.judges.length + 1;
-                const newJudgeId = `JDG-${nextNum}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
-                appState.judges.push({ id: newJudgeId, name, role });
-                showToast(`Added ${name} & generated unique link!`);
-            }
-
-            cancelEditJudge();
-            syncSelections();
-            saveState(true);
-            renderSetupView();
-        };
-
-        window.editJudge = function(id) {
-            const j = appState.judges.find(item => item.id === id);
-            if (!j) return;
-            document.getElementById('editJudgeId').value = j.id;
-            document.getElementById('judgeName').value = j.name;
-            document.getElementById('judgeRole').value = j.role || '';
-            document.getElementById('judgeSubmitBtn').textContent = 'Save';
-            document.getElementById('judgeCancelEditBtn').classList.remove('hidden');
-            document.getElementById('judgeName').focus();
-        };
-
-        window.cancelEditJudge = function() {
-            document.getElementById('editJudgeId').value = '';
-            document.getElementById('judgeForm').reset();
-            document.getElementById('judgeSubmitBtn').textContent = 'Add';
-            document.getElementById('judgeCancelEditBtn').classList.add('hidden');
-        };
-
-        window.deleteJudge = function(id) {
-            openConfirmModal('Remove Judge?', 'All scores submitted by this judge will be deleted.', () => {
-                appState.judges = appState.judges.filter(j => j.id !== id);
-                delete appState.scores[id];
-                if (appState.submissionMeta) delete appState.submissionMeta[id];
-                syncSelections();
-                saveState(true);
-                renderSetupView();
-                showToast('Judge removed');
-            });
-        };
-
-        function renderSetupView() {
-            document.getElementById('eventTitleInput').value = appState.eventTitle;
-
-            const totalMax = getTotalMaxPoints();
-            const badge = document.getElementById('totalMaxPointsBadge');
-            badge.innerHTML = `<i data-lucide="calculator" class="w-4 h-4"></i><span>Total Max Points: ${totalMax} pts</span>`;
-            if (totalMax === 100) {
-                badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto';
-            } else if (totalMax > 0) {
-                badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-brand-50 text-brand-700 border border-brand-200 self-start sm:self-auto';
-            } else {
-                badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-amber-50 text-amber-700 border border-amber-200 self-start sm:self-auto';
-            }
-
-            // Render Mechanics
-            const mechList = document.getElementById('mechanicsList');
-            if (appState.mechanics.length === 0) {
-                mechList.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No mechanics defined yet. Add your first judging criterion above.</div>`;
-            } else {
-                mechList.innerHTML = appState.mechanics.map((m, index) => {
-                    const weightPct = totalMax > 0 ? Math.round((m.maxPoints / totalMax) * 100) : 0;
-                    return `
-                        <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-                            <div class="flex items-start gap-3.5">
-                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${index + 1}</span>
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h4 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(m.name)}</h4>
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-100">${m.maxPoints} pts (${weightPct}%)</span>
-                                    </div>
-                                    ${m.description ? `<p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHTML(m.description)}</p>` : ''}
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1.5 self-end sm:self-center">
-                                <button onclick="editMechanic('${m.id}')" title="Edit" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button onclick="deleteMechanic('${m.id}')" title="Delete" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // Render Groups
-            document.getElementById('groupCountBadge').textContent = `${appState.groups.length} Group${appState.groups.length === 1 ? '' : 's'}`;
-            const groupsList = document.getElementById('groupsList');
-            if (appState.groups.length === 0) {
-                groupsList.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No groups added yet.</div>`;
-            } else {
-                groupsList.innerHTML = appState.groups.map((g, i) => `
-                    <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center shrink-0">
-                                #${i + 1}
-                            </div>
-                            <div class="truncate">
-                                <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHTML(g.name)}</h4>
-                                ${g.subtitle ? `<p class="text-xs text-slate-500 truncate">${escapeHTML(g.subtitle)}</p>` : ''}
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="editGroup('${g.id}')" class="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button onclick="deleteGroup('${g.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            // Render Judges with Personalized Link Actions & Live Status
-            document.getElementById('judgeCountBadge').textContent = `${appState.judges.length} Judge${appState.judges.length === 1 ? '' : 's'}`;
-            const judgesList = document.getElementById('judgesList');
-            if (appState.judges.length === 0) {
-                judgesList.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No judges added yet. Add a judge above to generate their unique scoring link.</div>`;
-            } else {
-                judgesList.innerHTML = appState.judges.map(j => {
-                    const meta = appState.submissionMeta?.[j.id];
-                    const isSubmitted = Boolean(meta?.submitted);
-                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
-                    const shortUrl = `${getBaseAppUrl()}?event=${appState.eventId}&judge=${j.id}`;
-
-                    return `
-                        <div class="p-4 space-y-2.5 hover:bg-slate-50/80 transition">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-8 h-8 rounded-full ${isSubmitted ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'} font-bold text-xs flex items-center justify-center shrink-0">
-                                        <i data-lucide="${isSubmitted ? 'check-circle-2' : 'user'}" class="w-4 h-4"></i>
-                                    </div>
-                                    <div class="truncate">
-                                        <div class="flex items-center gap-2">
-                                            <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHTML(j.name)}</h4>
-                                            ${isSubmitted
-                                                ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Submitted ${meta.submittedAt ? '(' + formatRelativeTime(meta.submittedAt) + ')' : ''}</span>`
-                                                : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Waiting (${scoredCount}/${appState.groups.length})</span>`
-                                            }
-                                        </div>
-                                        ${j.role ? `<p class="text-xs text-slate-500 truncate">${escapeHTML(j.role)}</p>` : ''}
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="previewJudgePortal('${j.id}')" title="Preview Judge View" class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                    <button onclick="editJudge('${j.id}')" title="Edit Judge" class="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition">
-                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                    <button onclick="deleteJudge('${j.id}')" title="Remove Judge" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Personalized Judge Link Row -->
-                            <div class="flex items-center gap-1.5 pl-11">
-                                <input type="text" readonly value="${escapeHTML(shortUrl)}"
-                                    class="flex-1 min-w-0 text-[11px] font-mono bg-slate-100/80 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-600 focus:outline-none">
-                                <button onclick="copyJudgeShareLink('${j.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-1 shrink-0">
-                                    <i data-lucide="link" class="w-3 h-3"></i>
-                                    <span>Copy Link</span>
-                                </button>
-                                <button onclick="copyJudgeInviteMessage('${j.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1 shrink-0" title="Copy Invite Message">
-                                    <i data-lucide="message-square" class="w-3 h-3"></i>
-                                    <span class="hidden sm:inline">Invite</span>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            lucide.createIcons();
-        }
-
-        // =========================================================================
-        // VIEW 2: JUDGES SCORING & DEDICATED PORTAL LOGIC
-        // =========================================================================
-        function isGroupScoredByJudge(judgeId, groupId) {
-            const entry = appState.scores?.[judgeId]?.[groupId];
-            if (!entry || !entry.criteria) return false;
-            return appState.mechanics.length > 0 && appState.mechanics.every(m => typeof entry.criteria[m.id] === 'number' && !isNaN(entry.criteria[m.id]));
-        }
-
-        function getJudgeGroupTotal(judgeId, groupId) {
-            const entry = appState.scores?.[judgeId]?.[groupId];
-            if (!entry || !entry.criteria) return 0;
-            return appState.mechanics.reduce((sum, m) => sum + Number(entry.criteria[m.id] || 0), 0);
-        }
-
-        window.selectJudge = function(judgeId) {
-            activeJudgeId = judgeId;
-            renderJudgeView();
-        };
-
-        window.selectGroupForScoring = function(groupId) {
-            // Auto-save current group's valid inputs before switching groups
-            autoSaveCurrentGroupDraft();
-            activeGroupId = groupId;
-            renderJudgeView();
-        };
-
-        function autoSaveCurrentGroupDraft() {
-            if (!activeJudgeId || !activeGroupId) return;
-            const inputs = document.querySelectorAll('.ballot-score-input');
-            if (inputs.length === 0) return;
-
-            const criteriaScores = {};
-            let hasAny = false;
-            for (const inp of inputs) {
-                const mechId = inp.dataset.mechId;
-                const max = Number(inp.dataset.max);
-                const val = parseFloat(inp.value);
-                if (inp.value !== '' && !isNaN(val) && val >= 0 && val <= max) {
-                    criteriaScores[mechId] = val;
-                    hasAny = true;
-                }
-            }
-            if (!hasAny) return;
-
-            const remarks = document.getElementById('ballotRemarks')?.value.trim() || '';
-            if (!appState.scores[activeJudgeId]) appState.scores[activeJudgeId] = {};
-            appState.scores[activeJudgeId][activeGroupId] = {
-                criteria: criteriaScores,
-                remarks,
-                updatedAt: Date.now()
-            };
-            saveState(false);
-        }
-
-        function renderJudgeView() {
-            syncSelections();
-            const warningEl = document.getElementById('judgeEmptyWarning');
-            const workspaceEl = document.getElementById('judgeScoringWorkspace');
-
-            if (appState.mechanics.length === 0 || appState.groups.length === 0 || appState.judges.length === 0) {
-                warningEl.classList.remove('hidden');
-                workspaceEl.classList.add('hidden');
-                lucide.createIcons();
-                return;
-            }
-
-            warningEl.classList.add('hidden');
-            workspaceEl.classList.remove('hidden');
-
-            const judgeSelect = document.getElementById('activeJudgeSelect');
-            judgeSelect.innerHTML = appState.judges.map(j =>
-                `<option value="${j.id}" ${j.id === activeJudgeId ? 'selected' : ''}>${escapeHTML(j.name)}</option>`
-            ).join('');
-
-            const currentJudge = appState.judges.find(j => j.id === activeJudgeId);
-            const roleBadge = document.getElementById('activeJudgeRoleBadge');
-            if (currentJudge?.role) {
-                roleBadge.textContent = currentJudge.role;
-                roleBadge.classList.remove('hidden');
-            } else {
-                roleBadge.classList.add('hidden');
-            }
-
-            // Submission status pill for active judge
-            const statusBadge = document.getElementById('activeJudgeSubmissionStatusPill');
-            const meta = appState.submissionMeta?.[activeJudgeId];
-            if (meta?.submitted) {
-                statusBadge.textContent = `Submitted ${meta.submittedAt ? formatRelativeTime(meta.submittedAt) : ''}`;
-                statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200';
-            } else {
-                statusBadge.textContent = 'Not Yet Submitted';
-                statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200';
-            }
-
-            // Progress calculation
-            let scoredCount = 0;
-            appState.groups.forEach(g => {
-                if (isGroupScoredByJudge(activeJudgeId, g.id)) scoredCount++;
-            });
-            const totalGroups = appState.groups.length;
-            const pct = totalGroups > 0 ? Math.round((scoredCount / totalGroups) * 100) : 0;
-            document.getElementById('judgeProgressText').textContent = `${scoredCount} of ${totalGroups} Groups Scored`;
-            document.getElementById('judgeProgressBar').style.width = `${pct}%`;
-
-            // Left Sidebar Group Selector
-            const totalMax = getTotalMaxPoints();
-            const groupSelectorList = document.getElementById('judgeGroupSelectorList');
-            groupSelectorList.innerHTML = appState.groups.map(g => {
-                const isSelected = g.id === activeGroupId;
-                const isScored = isGroupScoredByJudge(activeJudgeId, g.id);
-                const total = getJudgeGroupTotal(activeJudgeId, g.id);
-
-                return `
-                    <button type="button" onclick="selectGroupForScoring('${g.id}')"
-                        class="w-full text-left p-4 transition flex items-center justify-between gap-3 ${isSelected ? 'bg-brand-50/80 border-l-4 border-brand-600' : 'hover:bg-slate-50 border-l-4 border-transparent'}">
-                        <div class="min-w-0">
-                            <div class="font-bold text-sm ${isSelected ? 'text-brand-900' : 'text-slate-900'} truncate">${escapeHTML(g.name)}</div>
-                            ${g.subtitle ? `<div class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML(g.subtitle)}</div>` : ''}
-                        </div>
-                        <div class="shrink-0 text-right">
-                            ${isScored
-                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"><i data-lucide="check" class="w-3 h-3"></i> ${total}/${totalMax}</span>`
-                                : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pending</span>`
-                            }
-                        </div>
-                    </button>
-                `;
-            }).join('');
-
-            // Right Ballot Card
-            const activeGroup = appState.groups.find(g => g.id === activeGroupId);
-            const isScored = isGroupScoredByJudge(activeJudgeId, activeGroupId);
-            const savedRecord = appState.scores?.[activeJudgeId]?.[activeGroupId] || { criteria: {}, remarks: '' };
-
-            document.getElementById('ballotGroupName').textContent = activeGroup.name;
-            document.getElementById('ballotGroupSubtitle').textContent = activeGroup.subtitle || 'Evaluate all criteria below';
-            document.getElementById('ballotMaxTotal').textContent = `/ ${totalMax}`;
-
-            const statusPill = document.getElementById('ballotStatusPill');
-            if (isScored) {
-                statusPill.textContent = 'Scored';
-                statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-            } else {
-                statusPill.textContent = 'Pending';
-                statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
-            }
-
-            const criteriaContainer = document.getElementById('ballotCriteriaInputs');
-            criteriaContainer.innerHTML = appState.mechanics.map((m, idx) => {
-                const existingVal = savedRecord.criteria?.[m.id] !== undefined ? savedRecord.criteria[m.id] : '';
-                return `
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-slate-300 transition">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
-                                    <label for="score_input_${m.id}" class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(m.name)}</label>
-                                </div>
-                                ${m.description ? `<p class="text-xs text-slate-500 mt-1">${escapeHTML(m.description)}</p>` : ''}
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <div class="relative flex items-center">
-                                    <input type="number" id="score_input_${m.id}" data-mech-id="${m.id}" data-max="${m.maxPoints}"
-                                        min="0" max="${m.maxPoints}" step="0.5" required
-                                        value="${existingVal}"
-                                        oninput="handleLiveScoreInput(this)"
-                                        placeholder="0"
-                                        class="ballot-score-input w-24 text-right font-extrabold text-lg text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                    <span class="ml-2 text-sm font-bold text-slate-400">/ ${m.maxPoints}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mt-3 flex items-center gap-3">
-                            <input type="range" min="0" max="${m.maxPoints}" step="0.5" value="${existingVal || 0}"
-                                oninput="syncSliderToInput('${m.id}', this.value)"
-                                id="score_slider_${m.id}"
-                                class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-600">
-                            <button type="button" onclick="syncSliderToInput('${m.id}', ${m.maxPoints})"
-                                class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-brand-100 hover:text-brand-700 text-slate-600 transition shrink-0">
-                                Max
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('ballotRemarks').value = savedRecord.remarks || '';
-            recalculateLiveBallotTotal();
-            lucide.createIcons();
-        }
-
-        window.handleLiveScoreInput = function(inputEl) {
-            const max = Number(inputEl.dataset.max);
-            const mechId = inputEl.dataset.mechId;
-            let val = parseFloat(inputEl.value);
-
-            if (val > max) {
-                inputEl.value = max;
-                val = max;
-                showToast(`Max score for this criterion is ${max}`, 'error');
-            } else if (val < 0) {
-                inputEl.value = 0;
-                val = 0;
-            }
-
-            const slider = document.getElementById(`score_slider_${mechId}`);
-            if (slider) slider.value = isNaN(val) ? 0 : val;
-
-            recalculateLiveBallotTotal();
-        };
-
-        window.syncSliderToInput = function(mechId, value) {
-            const input = document.getElementById(`score_input_${mechId}`);
-            const slider = document.getElementById(`score_slider_${mechId}`);
-            if (input) input.value = value;
-            if (slider) slider.value = value;
-            recalculateLiveBallotTotal();
-        };
-
-        function recalculateLiveBallotTotal() {
-            const inputs = document.querySelectorAll('.ballot-score-input');
-            let sum = 0;
-            inputs.forEach(inp => {
-                const val = parseFloat(inp.value);
-                if (!isNaN(val)) sum += val;
-            });
-            document.getElementById('ballotLiveTotal').textContent = Number.isInteger(sum) ? sum : sum.toFixed(1);
-        }
-
-        function validateAndStoreCurrentBallot() {
-            if (!activeJudgeId || !activeGroupId) return false;
-            const criteriaScores = {};
-            const inputs = document.querySelectorAll('.ballot-score-input');
-            for (const inp of inputs) {
-                const mechId = inp.dataset.mechId;
-                const max = Number(inp.dataset.max);
-                const val = parseFloat(inp.value);
-
-                if (inp.value === '' || isNaN(val) || val < 0 || val > max) {
-                    showToast(`Please enter a valid score between 0 and ${max}`, 'error');
-                    inp.focus();
-                    return false;
-                }
-                criteriaScores[mechId] = val;
-            }
-
-            const remarks = document.getElementById('ballotRemarks').value.trim();
-            if (!appState.scores[activeJudgeId]) appState.scores[activeJudgeId] = {};
-            appState.scores[activeJudgeId][activeGroupId] = {
-                criteria: criteriaScores,
-                remarks,
-                updatedAt: Date.now()
-            };
-            return true;
-        }
-
-        window.saveCurrentGroupScore = async function(e) {
-            e.preventDefault();
-            if (!validateAndStoreCurrentBallot()) return;
-
-            saveState(false);
-            await syncJudgeSubmissionToCloud(activeJudgeId, false);
-            renderJudgeView();
-            const group = appState.groups.find(g => g.id === activeGroupId);
-            showToast(`Saved score for ${group.name}`);
-        };
-
+// ... existing code ... -->
         window.submitOfficialJudgeBallot = async function() {
             if (!activeJudgeId) return;
 
@@ -2257,24 +1053,27 @@
                 return;
             }
 
+            const now = Date.now();
             if (!appState.submissionMeta) appState.submissionMeta = {};
             appState.submissionMeta[activeJudgeId] = {
                 submitted: true,
-                submittedAt: Date.now()
+                submittedAt: now,
+                updatedAt: now
             };
 
             saveState(false);
             const synced = await syncJudgeSubmissionToCloud(activeJudgeId, true);
             renderJudgeView();
+            showToast('Scores Submitted & Synced to Main Dashboard!');
 
             const judge = appState.judges.find(j => j.id === activeJudgeId);
             const judgeName = judge ? judge.name : 'Judge';
             const backupCode = generateBackupSubmissionCode(activeJudgeId);
 
-            document.getElementById('submittedModalTitle').textContent = `Ballot Submitted — ${judgeName}`;
+            document.getElementById('submittedModalTitle').textContent = `Scores Submitted & Synced — ${judgeName}`;
             document.getElementById('submittedModalSubtitle').textContent = synced
-                ? `Your scores (${scoredCount} of ${appState.groups.length} groups) have been synced live to the organizer's scoreboard at ${new Date().toLocaleTimeString()}.`
-                : `Your scores (${scoredCount} of ${appState.groups.length} groups) are saved! Send the backup receipt link below if the organizer is on another network.`;
+                ? `Your scores (${scoredCount} of ${appState.groups.length} groups) are now live on the Main Organizer Dashboard (${new Date().toLocaleTimeString()}).`
+                : `Your scores (${scoredCount} of ${appState.groups.length} groups) are saved and synced locally! You can also copy the backup return link below to send to the organizer.`;
             document.getElementById('backupSubmissionField').value = backupCode;
 
             const modal = document.getElementById('judgeSubmittedModal');
@@ -2282,414 +1081,4 @@
             modal.classList.add('flex');
             lucide.createIcons();
         };
-
-        window.clearCurrentBallot = async function() {
-            if (!activeJudgeId || !activeGroupId) return;
-            if (appState.scores[activeJudgeId]) {
-                delete appState.scores[activeJudgeId][activeGroupId];
-            }
-            saveState(false);
-            await syncJudgeSubmissionToCloud(activeJudgeId, false);
-            renderJudgeView();
-            showToast('Group score cleared');
-        };
-
-        // =========================================================================
-        // VIEW 3: SCOREBOARD & BREAKDOWN CALCULATIONS & RENDERING
-        // =========================================================================
-        function computeLeaderboardData() {
-            const maxPossible = getTotalMaxPoints();
-
-            const results = appState.groups.map(group => {
-                let cumulativeScore = 0;
-                let judgesScoredCount = 0;
-                const judgeBreakdowns = [];
-
-                appState.judges.forEach(judge => {
-                    const scored = isGroupScoredByJudge(judge.id, group.id);
-                    const total = scored ? getJudgeGroupTotal(judge.id, group.id) : null;
-                    const entry = appState.scores?.[judge.id]?.[group.id] || null;
-
-                    if (scored) {
-                        cumulativeScore += total;
-                        judgesScoredCount++;
-                    }
-
-                    judgeBreakdowns.push({
-                        judge,
-                        scored,
-                        total,
-                        criteria: entry?.criteria || {},
-                        remarks: entry?.remarks || ''
-                    });
-                });
-
-                const averageScore = judgesScoredCount > 0 ? (cumulativeScore / judgesScoredCount) : 0;
-                const percentage = maxPossible > 0 ? (averageScore / maxPossible) * 100 : 0;
-
-                const mechanicBreakdowns = appState.mechanics.map(mech => {
-                    let mechSum = 0;
-                    let mechCount = 0;
-                    const perJudgeMech = appState.judges.map(judge => {
-                        const val = appState.scores?.[judge.id]?.[group.id]?.criteria?.[mech.id];
-                        const hasVal = typeof val === 'number' && !isNaN(val);
-                        if (hasVal) {
-                            mechSum += val;
-                            mechCount++;
-                        }
-                        return {
-                            judge,
-                            score: hasVal ? val : null
-                        };
-                    });
-
-                    return {
-                        mechanic: mech,
-                        average: mechCount > 0 ? (mechSum / mechCount) : 0,
-                        perJudge: perJudgeMech
-                    };
-                });
-
-                return {
-                    group,
-                    cumulativeScore,
-                    judgesScoredCount,
-                    averageScore,
-                    percentage,
-                    judgeBreakdowns,
-                    mechanicBreakdowns
-                };
-            });
-
-            results.sort((a, b) => b.averageScore - a.averageScore || b.cumulativeScore - a.cumulativeScore);
-            return results;
-        }
-
-        function formatNum(num) {
-            return Number.isInteger(num) ? num.toString() : num.toFixed(2);
-        }
-
-        function renderScoreboardView() {
-            const maxPts = getTotalMaxPoints();
-            document.getElementById('scoreboardMetaSummary').textContent =
-                `${appState.groups.length} Groups • ${appState.judges.length} Judges • ${maxPts} Max Points • Room ${appState.eventId}`;
-
-            // Render Live Judge Submission Tracker
-            const submittedJudgesCount = appState.judges.filter(j => appState.submissionMeta?.[j.id]?.submitted).length;
-            document.getElementById('liveSubmissionSummaryBadge').textContent =
-                `${submittedJudgesCount} of ${appState.judges.length} Judges Submitted`;
-
-            const judgeTrackerEl = document.getElementById('scoreboardJudgeStatusList');
-            if (appState.judges.length === 0) {
-                judgeTrackerEl.innerHTML = `<span class="text-xs text-slate-400">No judges configured yet.</span>`;
-            } else {
-                judgeTrackerEl.innerHTML = appState.judges.map(j => {
-                    const meta = appState.submissionMeta?.[j.id];
-                    const isSub = Boolean(meta?.submitted);
-                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
-                    return `
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs ${isSub ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'}">
-                            <span class="w-2 h-2 rounded-full ${isSub ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
-                            <span class="font-bold">${escapeHTML(j.name)}</span>
-                            <span class="text-[11px] opacity-80">${isSub ? `Submitted (${scoredCount}/${appState.groups.length})` : `Pending (${scoredCount}/${appState.groups.length})`}</span>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const rankedData = computeLeaderboardData();
-            switchScoreboardTab(currentScoreboardTab);
-
-            renderOverallLeaderboard(rankedData, maxPts);
-            renderScoresPerGroup(rankedData, maxPts);
-            renderScoresPerMechanic(rankedData, maxPts);
-            lucide.createIcons();
-        }
-
-        function renderOverallLeaderboard(rankedData, maxPts) {
-            const podiumContainer = document.getElementById('podiumContainer');
-            const tbody = document.getElementById('leaderboardTableBody');
-
-            if (rankedData.length === 0) {
-                podiumContainer.innerHTML = '';
-                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">No groups available. Configure groups in the Setup tab.</td></tr>`;
-                return;
-            }
-
-            const top3 = rankedData.slice(0, 3);
-            const podiumStyles = [
-                { badge: '1st Place', icon: 'crown', ring: 'border-amber-300 bg-gradient-to-b from-amber-50/70 to-white', badgeBg: 'bg-amber-100 text-amber-800', iconColor: 'text-amber-500' },
-                { badge: '2nd Place', icon: 'medal', ring: 'border-slate-300 bg-gradient-to-b from-slate-100/70 to-white', badgeBg: 'bg-slate-200 text-slate-800', iconColor: 'text-slate-500' },
-                { badge: '3rd Place', icon: 'award', ring: 'border-orange-200 bg-gradient-to-b from-orange-50/60 to-white', badgeBg: 'bg-orange-100 text-orange-800', iconColor: 'text-orange-500' }
-            ];
-
-            podiumContainer.innerHTML = top3.map((item, idx) => {
-                const st = podiumStyles[idx];
-                return `
-                    <div class="rounded-2xl border-2 ${st.ring} p-5 shadow-xs flex flex-col justify-between">
-                        <div class="flex items-center justify-between">
-                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${st.badgeBg}">${st.badge}</span>
-                            <i data-lucide="${st.icon}" class="w-5 h-5 ${st.iconColor}"></i>
-                        </div>
-                        <div class="my-4">
-                            <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHTML(item.group.name)}</h3>
-                            <p class="text-xs text-slate-500 truncate">${escapeHTML(item.group.subtitle || 'Participant')}</p>
-                        </div>
-                        <div class="pt-3 border-t border-slate-100 flex items-end justify-between">
-                            <div>
-                                <span class="text-[11px] font-semibold uppercase text-slate-400 block">Average Score</span>
-                                <span class="text-2xl font-extrabold text-slate-900">${formatNum(item.averageScore)}</span>
-                                <span class="text-xs font-semibold text-slate-400">/ ${maxPts}</span>
-                            </div>
-                            <span class="text-sm font-bold text-brand-600">${item.percentage.toFixed(1)}%</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            tbody.innerHTML = rankedData.map((item, idx) => {
-                const rank = idx + 1;
-                let rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs inline-flex items-center justify-center">${rank}</span>`;
-                if (rank === 1) rankBadge = `<span class="w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs inline-flex items-center justify-center">1</span>`;
-                if (rank === 2) rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-200 text-slate-800 font-extrabold text-xs inline-flex items-center justify-center">2</span>`;
-                if (rank === 3) rankBadge = `<span class="w-7 h-7 rounded-full bg-orange-100 text-orange-800 font-extrabold text-xs inline-flex items-center justify-center">3</span>`;
-
-                return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-4 px-5">${rankBadge}</td>
-                        <td class="py-4 px-5">
-                            <div class="font-bold text-slate-900">${escapeHTML(item.group.name)}</div>
-                            ${item.group.subtitle ? `<div class="text-xs text-slate-500">${escapeHTML(item.group.subtitle)}</div>` : ''}
-                        </td>
-                        <td class="py-4 px-5 text-center">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${item.judgesScoredCount === appState.judges.length && appState.judges.length > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
-                                ${item.judgesScoredCount} / ${appState.judges.length}
-                            </span>
-                        </td>
-                        <td class="py-4 px-5 text-right font-semibold text-slate-600">${formatNum(item.cumulativeScore)}</td>
-                        <td class="py-4 px-5 text-right font-extrabold text-slate-900 text-base">${formatNum(item.averageScore)}</td>
-                        <td class="py-4 px-5 text-right">
-                            <div class="flex items-center justify-end gap-2">
-                                <div class="w-16 h-2 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
-                                    <div class="h-full bg-brand-600 rounded-full" style="width: ${Math.min(100, item.percentage)}%"></div>
-                                </div>
-                                <span class="font-bold text-xs text-brand-700 w-12">${item.percentage.toFixed(1)}%</span>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderScoresPerGroup(rankedData, maxPts) {
-            const container = document.getElementById('perGroupCardsContainer');
-            if (rankedData.length === 0) {
-                container.innerHTML = `<div class="col-span-2 bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200">No group scores to display.</div>`;
-                return;
-            }
-
-            container.innerHTML = rankedData.map((item, idx) => `
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col print-shadow-none">
-                    <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-100 text-brand-700">Rank #${idx + 1}</span>
-                                <h3 class="text-base font-extrabold text-slate-900">${escapeHTML(item.group.name)}</h3>
-                            </div>
-                            ${item.group.subtitle ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHTML(item.group.subtitle)}</p>` : ''}
-                        </div>
-                        <div class="text-right">
-                            <span class="block text-[11px] font-semibold text-slate-400 uppercase">Avg Total</span>
-                            <span class="text-xl font-extrabold text-brand-600">${formatNum(item.averageScore)}</span>
-                            <span class="text-xs text-slate-400">/ ${maxPts}</span>
-                        </div>
-                    </div>
-
-                    <div class="p-5 divide-y divide-slate-100 flex-1">
-                        ${item.judgeBreakdowns.map(jb => `
-                            <div class="py-3 first:pt-0 last:pb-0">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <span class="font-bold text-sm text-slate-800">${escapeHTML(jb.judge.name)}</span>
-                                        ${jb.judge.role ? `<span class="text-xs text-slate-400 ml-1.5">(${escapeHTML(jb.judge.role)})</span>` : ''}
-                                    </div>
-                                    <div>
-                                        ${jb.scored
-                                            ? `<span class="font-extrabold text-sm text-slate-900 bg-slate-100 px-3 py-1 rounded-lg">${formatNum(jb.total)} <span class="text-xs font-normal text-slate-500">/ ${maxPts}</span></span>`
-                                            : `<span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">Not Scored</span>`
-                                        }
-                                    </div>
-                                </div>
-                                ${jb.remarks ? `<p class="text-xs text-slate-500 italic mt-1.5 bg-slate-50 p-2 rounded-lg border border-slate-100">"${escapeHTML(jb.remarks)}"</p>` : ''}
-                            </div>
-                        `).join('')}
-                    </div>
-
-                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600">
-                        <span>Cumulative Points (All Judges):</span>
-                        <span class="font-extrabold text-slate-900">${formatNum(item.cumulativeScore)} pts</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderScoresPerMechanic(rankedData, maxPts) {
-            const thead = document.getElementById('mechanicMatrixHead');
-            const tbody = document.getElementById('mechanicMatrixBody');
-            const accordionContainer = document.getElementById('mechanicExpandableCards');
-
-            if (rankedData.length === 0 || appState.mechanics.length === 0) {
-                thead.innerHTML = '';
-                tbody.innerHTML = `<tr><td class="p-8 text-center text-slate-400">Add mechanics and groups to view the criteria breakdown matrix.</td></tr>`;
-                accordionContainer.innerHTML = '';
-                return;
-            }
-
-            thead.innerHTML = `
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th class="py-3.5 px-5">Group</th>
-                    ${appState.mechanics.map(m => `
-                        <th class="py-3.5 px-4 text-right">
-                            <div>${escapeHTML(m.name)}</div>
-                            <div class="text-[10px] font-normal text-slate-400">Max: ${m.maxPoints}</div>
-                        </th>
-                    `).join('')}
-                    <th class="py-3.5 px-5 text-right bg-slate-100/70 text-slate-700">Avg Total (${maxPts})</th>
-                </tr>
-            `;
-
-            tbody.innerHTML = rankedData.map((item, idx) => `
-                <tr onclick="toggleAccordion('${item.group.id}')" class="hover:bg-brand-50/40 cursor-pointer transition">
-                    <td class="py-3.5 px-5 font-bold text-slate-900">
-                        <span class="text-xs text-slate-400 mr-1.5">#${idx + 1}</span>
-                        ${escapeHTML(item.group.name)}
-                    </td>
-                    ${item.mechanicBreakdowns.map(mb => `
-                        <td class="py-3.5 px-4 text-right font-semibold text-slate-700">
-                            ${formatNum(mb.average)}
-                        </td>
-                    `).join('')}
-                    <td class="py-3.5 px-5 text-right font-extrabold text-brand-700 bg-slate-50/70">
-                        ${formatNum(item.averageScore)}
-                    </td>
-                </tr>
-            `).join('');
-
-            accordionContainer.innerHTML = rankedData.map((item, idx) => {
-                const isOpen = expandedGroupAccordions.has(item.group.id);
-                return `
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-shadow-none">
-                        <button type="button" onclick="toggleAccordion('${item.group.id}')"
-                            class="w-full p-4 sm:px-6 flex items-center justify-between text-left hover:bg-slate-50/70 transition">
-                            <div class="flex items-center gap-3">
-                                <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-700 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(item.group.name)}</h4>
-                                    <p class="text-xs text-slate-500">Average Score: <strong class="text-slate-800">${formatNum(item.averageScore)} / ${maxPts}</strong></p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 text-xs font-semibold text-brand-600">
-                                <span class="hidden sm:inline">${isOpen ? 'Hide Details' : 'View Criteria Breakdown'}</span>
-                                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
-                            </div>
-                        </button>
-
-                        <div class="${isOpen ? 'block' : 'hidden'} border-t border-slate-100 p-4 sm:p-6 bg-slate-50/40 overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-sm">
-                                <thead>
-                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        <th class="py-2.5 pr-4">Criterion / Mechanic</th>
-                                        <th class="py-2.5 px-3 text-right">Max</th>
-                                        ${appState.judges.map(j => `<th class="py-2.5 px-3 text-right">${escapeHTML(j.name)}</th>`).join('')}
-                                        <th class="py-2.5 pl-3 text-right text-brand-700">Criterion Avg</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-200/70">
-                                    ${item.mechanicBreakdowns.map(mb => `
-                                        <tr>
-                                            <td class="py-3 pr-4 font-semibold text-slate-800">${escapeHTML(mb.mechanic.name)}</td>
-                                            <td class="py-3 px-3 text-right text-slate-400 font-medium">${mb.mechanic.maxPoints}</td>
-                                            ${mb.perJudge.map(pj => `
-                                                <td class="py-3 px-3 text-right font-medium ${pj.score !== null ? 'text-slate-800' : 'text-slate-400'}">
-                                                    ${pj.score !== null ? formatNum(pj.score) : '—'}
-                                                </td>
-                                            `).join('')}
-                                            <td class="py-3 pl-3 text-right font-extrabold text-brand-700">${formatNum(mb.average)}</td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        window.toggleAccordion = function(groupId) {
-            if (expandedGroupAccordions.has(groupId)) {
-                expandedGroupAccordions.delete(groupId);
-            } else {
-                expandedGroupAccordions.add(groupId);
-            }
-            renderScoresPerMechanic(computeLeaderboardData(), getTotalMaxPoints());
-            lucide.createIcons();
-        };
-
-        // =========================================================================
-        // CSV EXPORT
-        // =========================================================================
-        window.exportToCSV = function() {
-            const rankedData = computeLeaderboardData();
-            if (rankedData.length === 0) {
-                showToast('No data to export', 'error');
-                return;
-            }
-
-            const headers = [
-                'Rank',
-                'Group Name',
-                'Subtitle',
-                ...appState.mechanics.map(m => `${m.name} (Avg / ${m.maxPoints})`),
-                ...appState.judges.map(j => `${j.name} Total`),
-                'Cumulative Score',
-                'Average Score',
-                'Percentage'
-            ];
-
-            const rows = rankedData.map((item, idx) => [
-                idx + 1,
-                `"${item.group.name.replace(/"/g, '""')}"`,
-                `"${(item.group.subtitle || '').replace(/"/g, '""')}"`,
-                ...item.mechanicBreakdowns.map(mb => formatNum(mb.average)),
-                ...item.judgeBreakdowns.map(jb => jb.scored ? formatNum(jb.total) : 'Pending'),
-                formatNum(item.cumulativeScore),
-                formatNum(item.averageScore),
-                `${item.percentage.toFixed(1)}%`
-            ]);
-
-            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            const safeTitle = (appState.eventTitle || 'scoreboard').toLowerCase().replace(/[^a-z0-9]+/g, '_');
-            link.setAttribute('href', url);
-            link.setAttribute('download', `${safeTitle}_results.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('CSV exported successfully');
-        };
-
-        function renderAll() {
-            updateGlobalHeader();
-            renderSetupView();
-            renderJudgeView();
-            renderScoreboardView();
-            lucide.createIcons();
-        }
-
-        window.addEventListener('DOMContentLoaded', initApp);
-    </script>
-</body>
-</html>
+// ... existing code ... -->
