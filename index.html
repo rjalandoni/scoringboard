@@ -81,7 +81,7 @@
                 </div>
 
                 <!-- Main View Switcher Tabs -->
-                <nav class="flex items-center bg-slate-100 p-1 rounded-xl overflow-x-auto" aria-label="Primary Navigation">
+                <nav id="mainNavTabs" class="flex items-center bg-slate-100 p-1 rounded-xl overflow-x-auto" aria-label="Primary Navigation">
                     <button onclick="switchView('setup')" id="nav-setup" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">
                         <i class="fa-solid fa-sliders text-xs"></i>
                         <span>1. Setup & Mechanics</span>
@@ -96,6 +96,18 @@
                         <span>3. Scoreboard & Breakdown</span>
                     </button>
                 </nav>
+
+                <!-- Judge Portal Mode Header Controls (Hidden in Organizer Mode) -->
+                <div id="judgePortalHeaderBar" class="hidden flex items-center gap-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 text-xs font-bold">
+                        <i class="fa-solid fa-id-badge"></i>
+                        <span>Judge Portal: <span id="portalHeaderJudgeName">Judge</span></span>
+                    </div>
+                    <button onclick="exitJudgePortalMode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5" title="Switch back to full Organizer controls">
+                        <i class="fa-solid fa-lock-open text-[11px]"></i>
+                        <span>Organizer Mode</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -122,6 +134,130 @@
         </div>
     </div>
 
+    <!-- Modal: Share All Personalized Judge Links -->
+    <div id="shareLinksModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-share-nodes text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Personalized Judge Scoring Links</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Each link encodes the current event mechanics, groups, and judge identity so judges can open & score from any browser.</p>
+                    </div>
+                </div>
+                <button onclick="closeShareLinksModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="shareLinksModalBody" class="py-4 overflow-y-auto space-y-3 flex-1">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="copyAllJudgeInvites()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-copy"></i>
+                    <span>Copy All Invites Message</span>
+                </button>
+                <button onclick="closeShareLinksModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Import Judge Ballot (Organizer) -->
+    <div id="importBallotModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-import text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Import Judge Ballot</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Paste a judge's returned submission link or ballot code to merge their scores.</p>
+                    </div>
+                </div>
+                <button onclick="closeImportBallotModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="py-4 space-y-3">
+                <label for="importBallotInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Submission Link or Ballot Code *</label>
+                <textarea id="importBallotInput" rows="4" placeholder="Paste the full link (e.g., https://...#submit=...) or the ballot code sent by the judge..."
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 transition"></textarea>
+                <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                    <span>Merges safely into the active judge's record without overwriting other judges' scores.</span>
+                </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+                <button onclick="closeImportBallotModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Cancel</button>
+                <button onclick="processImportedBallotFromModal()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-xs flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Merge Scores</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Judge Official Submission Receipt & Return Link -->
+    <div id="judgeSubmissionReceiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="flex-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Official Ballot Ready</span>
+                    <h3 id="receiptModalTitle" class="text-lg font-extrabold text-slate-900">Scores Saved & Packaged!</h3>
+                    <p id="receiptModalSubtitle" class="text-sm text-slate-600 mt-1">
+                        Your scores are saved locally. If you opened this link on a separate device or browser, send the submission link or ballot code below back to the event organizer.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-slate-700">1. One-Click Return Link (For Organizer)</span>
+                        <button onclick="copySubmissionReturnLink()" class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                            <i class="fa-solid fa-link"></i> Copy Return Link
+                        </button>
+                    </div>
+                    <input type="text" id="submissionReturnLinkField" readonly
+                        class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-600 focus:outline-none">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-slate-700">2. Compact Ballot Code (For Chat / Email)</span>
+                        <button onclick="copySubmissionBallotCode()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+                            <i class="fa-solid fa-copy"></i> Copy Ballot Code
+                        </button>
+                    </div>
+                    <textarea id="submissionBallotCodeField" rows="2" readonly
+                        class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-600 focus:outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2">
+                <button onclick="copySubmissionReturnLink()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white transition shadow-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Copy Submission Link to Send</span>
+                </button>
+                <button onclick="closeJudgeSubmissionReceiptModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    Continue Editing Scores
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Content Area -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
@@ -142,6 +278,14 @@
                     <button onclick="loadSampleDataPrompt()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-2">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                         <span>Load Sample Data</span>
+                    </button>
+                    <button onclick="openShareLinksModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs flex items-center gap-2">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>Share Judge Links</span>
+                    </button>
+                    <button onclick="openImportBallotModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Import Ballot</span>
                     </button>
                     <button onclick="resetAllPrompt()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-2">
                         <i class="fa-solid fa-rotate-left"></i>
@@ -247,58 +391,41 @@
 
                 <!-- Judges Management -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-                    <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+                    <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-2">
                         <div>
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-user-tie text-brand-600"></i>
                                 <span>Panel of Judges</span>
                             </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Each judge submits independent scores for every group.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Share a personalized scoring link with each judge.</p>
                         </div>
-                        <span id="judgeCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0 Judges</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openShareLinksModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-link text-[11px]"></i>
+                                <span>All Links</span>
+                            </button>
+                            <span id="judgeCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0 Judges</span>
+                        </div>
                     </div>
-
-                    <form id="judgeForm" onsubmit="saveJudge(event)" class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 space-y-3">
-                        <input type="hidden" id="editJudgeId" value="">
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                            <div class="sm:col-span-5">
-                                <input type="text" id="judgeName" required placeholder="Judge Name *"
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </div>
-                            <div class="sm:col-span-4">
-                                <input type="text" id="judgeRole" placeholder="Role / Title (opt)"
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </div>
-                            <div class="sm:col-span-3 flex gap-1.5">
-                                <button type="submit" id="judgeSubmitBtn" class="w-full py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
-                                    Add
-                                </button>
-                                <button type="button" id="judgeCancelEditBtn" onclick="cancelEditJudge()" class="hidden py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            </div>
+            <div id="judgeScoringWorkspace" class="space-y-6">
+                <!-- Dedicated Judge Portal Welcome Banner (Shown only when opened via personalized judge link) -->
+                <div id="judgePortalBanner" class="hidden bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-white text-xs font-bold">
+                            <i class="fa-solid fa-gavel"></i>
+                            <span>Official Judging Ballot</span>
                         </div>
-                    </form>
-
-                    <div id="judgesList" class="divide-y divide-slate-100 flex-1">
-                        <!-- Rendered dynamically -->
+                        <h2 id="portalWelcomeHeading" class="text-xl sm:text-2xl font-extrabold tracking-tight">Welcome, Judge</h2>
+                        <p class="text-xs sm:text-sm text-indigo-100">Score each participating group across all mechanics below, then click <strong>Submit Official Scores</strong> to send your results back to the organizer.</p>
+                    </div>
+                    <div class="shrink-0">
+                        <button type="button" onclick="openJudgeSubmissionReceiptModal()" class="w-full md:w-auto px-5 py-3 rounded-xl bg-white text-brand-700 hover:bg-indigo-50 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Submit Official Scores</span>
+                        </button>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 2: JUDGES SCORING                                    -->
-        <!-- ========================================================= -->
-        <section id="view-judge" class="view-section hidden space-y-6">
-            <div id="judgeEmptyWarning" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
-                <i class="fa-solid fa-circle-info text-amber-500 text-2xl mb-2"></i>
-                <h3 class="text-base font-bold text-amber-900">Setup Incomplete</h3>
-                <p class="text-sm text-amber-700 mt-1">Please ensure you have added at least one Mechanic, one Group, and one Judge in the Setup page before scoring.</p>
-                <button onclick="switchView('setup')" class="mt-4 px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 transition">Go to Setup & Mechanics</button>
-            </div>
-
-            <div id="judgeScoringWorkspace" class="space-y-6">
                 <!-- Active Judge Selector Bar -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
@@ -311,19 +438,34 @@
                                 <select id="activeJudgeSelect" onchange="selectJudge(this.value)"
                                     class="text-base font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </select>
+                                <span id="activeJudgeLockedName" class="hidden text-base font-extrabold text-slate-900"></span>
                                 <span id="activeJudgeRoleBadge" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg"></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Judge Progress Bar -->
-                    <div class="md:text-right min-w-[220px]">
-                        <div class="flex items-center justify-between md:justify-end gap-2 text-xs font-semibold text-slate-600 mb-1.5">
-                            <span>Judging Progress:</span>
-                            <span id="judgeProgressText" class="text-brand-600 font-bold">0 of 0 Groups Scored</span>
+                    <!-- Judge Share & Progress Actions -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                        <div id="organizerJudgeShareActions" class="flex items-center gap-2">
+                            <button type="button" onclick="copyJudgeShareLink(activeJudgeId)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-1.5" title="Copy personalized link for this judge">
+                                <i class="fa-solid fa-link"></i>
+                                <span>Copy Judge Link</span>
+                            </button>
+                            <button type="button" onclick="previewJudgePortal(activeJudgeId)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5" title="Preview how this judge sees their dedicated portal">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>Preview Portal</span>
+                            </button>
                         </div>
-                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="judgeProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+
+                        <!-- Judge Progress Bar -->
+                        <div class="md:text-right min-w-[200px]">
+                            <div class="flex items-center justify-between md:justify-end gap-2 text-xs font-semibold text-slate-600 mb-1.5">
+                                <span>Judging Progress:</span>
+                                <span id="judgeProgressText" class="text-brand-600 font-bold">0 of 0 Groups Scored</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="judgeProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -378,10 +520,14 @@
                                 <button type="button" onclick="clearCurrentBallot()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
                                     Clear Scores
                                 </button>
-                                <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
                                         <i class="fa-solid fa-check-circle"></i>
-                                        <span>Save Score</span>
+                                        <span>Save Group Score</span>
+                                    </button>
+                                    <button type="button" onclick="saveAndOpenSubmissionReceipt()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        <span>Submit Official Scores</span>
                                     </button>
                                 </div>
                             </div>
@@ -403,6 +549,10 @@
                     <p id="scoreboardMetaSummary" class="text-sm text-slate-500 mt-0.5">0 Groups • 0 Judges • 100 Max Points</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5 no-print">
+                    <button onclick="openImportBallotModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Import Judge Ballot</span>
+                    </button>
                     <button onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs flex items-center gap-2">
                         <i class="fa-solid fa-file-csv"></i>
                         <span>Export CSV</span>
@@ -572,6 +722,162 @@
         let activeJudgeId = null;
         let activeGroupId = null;
         let expandedGroupAccordions = new Set();
+        let isJudgePortalMode = false;
+        let portalLockedJudgeId = null;
+
+        // =========================================================================
+        // UTF-8 SAFE BASE64 ENCODING / DECODING FOR SHAREABLE URLS
+        // =========================================================================
+        function encodePayload(obj) {
+            try {
+                const json = JSON.stringify(obj);
+                const bytes = new TextEncoder().encode(json);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    bin += String.fromCharCode(bytes[i]);
+                }
+                return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (e) {
+                console.error('Failed to encode payload:', e);
+                return '';
+            }
+        }
+
+        function decodePayload(str) {
+            try {
+                let b64 = str.trim().replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) {
+                    bytes[i] = bin.charCodeAt(i);
+                }
+                const json = new TextDecoder().decode(bytes);
+                return JSON.parse(json);
+            } catch (e) {
+                console.error('Failed to decode payload:', e);
+                return null;
+            }
+        }
+
+        function getBaseAppUrl() {
+            return window.location.href.split('#')[0].split('?')[0];
+        }
+
+        function generateJudgeShareUrl(judgeId, includeFullSetup = true) {
+            const baseUrl = getBaseAppUrl();
+            if (!includeFullSetup) {
+                return `${baseUrl}#judge=${encodeURIComponent(judgeId)}`;
+            }
+            const judge = appState.judges.find(j => j.id === judgeId);
+            const payload = {
+                v: 1,
+                t: appState.eventTitle,
+                m: appState.mechanics,
+                g: appState.groups,
+                j: judge || { id: judgeId, name: 'Judge', role: '' }
+            };
+            const encoded = encodePayload(payload);
+            return `${baseUrl}#judge=${encodeURIComponent(judgeId)}&data=${encoded}`;
+        }
+
+        function generateJudgeSubmissionPayload(judgeId) {
+            const judge = appState.judges.find(j => j.id === judgeId);
+            const judgeScores = appState.scores?.[judgeId] || {};
+            return {
+                type: 'scorepulse_ballot_v1',
+                eventTitle: appState.eventTitle,
+                judgeId: judgeId,
+                judgeName: judge ? judge.name : 'Judge',
+                judgeRole: judge ? (judge.role || '') : '',
+                scores: judgeScores,
+                submittedAt: Date.now()
+            };
+        }
+
+        function generateJudgeReturnUrl(judgeId) {
+            const payload = generateJudgeSubmissionPayload(judgeId);
+            const encoded = encodePayload(payload);
+            return `${getBaseAppUrl()}#submit=${encoded}`;
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                if (successMsg) showToast(successMsg);
+            } catch (err) {
+                showToast('Unable to copy automatically. Please select and copy manually.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function parseUrlRouteParams() {
+            const hashStr = window.location.hash.startsWith('#') ? window.location.hash.substring(1) : '';
+            const searchStr = window.location.search.startsWith('?') ? window.location.search.substring(1) : '';
+            const hashParams = new URLSearchParams(hashStr);
+            const searchParams = new URLSearchParams(searchStr);
+
+            return {
+                judgeId: hashParams.get('judge') || searchParams.get('judge'),
+                data: hashParams.get('data') || searchParams.get('data'),
+                submit: hashParams.get('submit') || searchParams.get('submit')
+            };
+        }
+
+        function applyIncomingUrlState() {
+            const { judgeId, data, submit } = parseUrlRouteParams();
+
+            // 1. Check if organizer opened a judge's returned submission link (#submit=...)
+            if (submit) {
+                const imported = mergeJudgeSubmissionPayload(submit);
+                if (imported) {
+                    // Clean hash so reload doesn't re-trigger toast
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    isJudgePortalMode = false;
+                    portalLockedJudgeId = null;
+                    syncSelections();
+                    renderAll();
+                    switchView('scoreboard');
+                    return;
+                }
+            }
+
+            // 2. Check if opened via personalized judge link (#judge=<id>&data=<payload> or #judge=<id>)
+            if (judgeId) {
+                if (data) {
+                    const decoded = decodePayload(data);
+                    if (decoded && Array.isArray(decoded.m) && Array.isArray(decoded.g)) {
+                        appState.eventTitle = decoded.t || appState.eventTitle || 'Competition Event';
+                        appState.mechanics = decoded.m;
+                        appState.groups = decoded.g;
+
+                        // Ensure this judge exists in appState.judges
+                        const incomingJudge = decoded.j || { id: judgeId, name: 'Invited Judge', role: '' };
+                        const existingIdx = appState.judges.findIndex(j => j.id === incomingJudge.id);
+                        if (existingIdx > -1) {
+                            appState.judges[existingIdx] = { ...appState.judges[existingIdx], ...incomingJudge };
+                        } else {
+                            appState.judges.push(incomingJudge);
+                        }
+                        saveState();
+                    }
+                }
+
+                // Enter Dedicated Judge Portal Mode if judge exists
+                const targetJudge = appState.judges.find(j => j.id === judgeId);
+                if (targetJudge) {
+                    isJudgePortalMode = true;
+                    portalLockedJudgeId = targetJudge.id;
+                    activeJudgeId = targetJudge.id;
+                }
+            }
+        }
 
         // Initialize Application
         function initApp() {
@@ -582,6 +888,82 @@
                 } catch (e) {
                     appState = JSON.parse(JSON.stringify(defaultSampleState));
                 }
+            } else {
+                // Load rich sample data on first visit so user can immediately explore all 3 views
+                appState = JSON.parse(JSON.stringify(defaultSampleState));
+                saveState();
+            }
+
+            applyIncomingUrlState();
+            syncSelections();
+            applyPortalChromeVisibility();
+            renderAll();
+
+            if (isJudgePortalMode) {
+                switchView('judge');
+            } else if (currentView !== 'scoreboard') {
+                switchView('setup');
+            }
+        }
+
+        function applyPortalChromeVisibility() {
+            const mainNav = document.getElementById('mainNavTabs');
+            const portalHeaderBar = document.getElementById('judgePortalHeaderBar');
+            const portalBanner = document.getElementById('judgePortalBanner');
+            const judgeSelect = document.getElementById('activeJudgeSelect');
+            const lockedNameEl = document.getElementById('activeJudgeLockedName');
+            const orgShareActions = document.getElementById('organizerJudgeShareActions');
+
+            if (isJudgePortalMode && portalLockedJudgeId) {
+                const judge = appState.judges.find(j => j.id === portalLockedJudgeId);
+                const judgeName = judge ? judge.name : 'Judge';
+
+                mainNav.classList.add('hidden');
+                portalHeaderBar.classList.remove('hidden');
+                portalHeaderBar.classList.add('flex');
+                document.getElementById('portalHeaderJudgeName').textContent = judgeName;
+
+                portalBanner.classList.remove('hidden');
+                document.getElementById('portalWelcomeHeading').textContent = `Welcome, ${judgeName}`;
+
+                judgeSelect.classList.add('hidden');
+                lockedNameEl.textContent = judgeName;
+                lockedNameEl.classList.remove('hidden');
+                orgShareActions.classList.add('hidden');
+            } else {
+                mainNav.classList.remove('hidden');
+                portalHeaderBar.classList.add('hidden');
+                portalHeaderBar.classList.remove('flex');
+
+                portalBanner.classList.add('hidden');
+                judgeSelect.classList.remove('hidden');
+                lockedNameEl.classList.add('hidden');
+                orgShareActions.classList.remove('hidden');
+            }
+        }
+
+        function previewJudgePortal(judgeId) {
+            if (!judgeId) return;
+            isJudgePortalMode = true;
+            portalLockedJudgeId = judgeId;
+            activeJudgeId = judgeId;
+            applyPortalChromeVisibility();
+            switchView('judge');
+            const judge = appState.judges.find(j => j.id === judgeId);
+            showToast(`Previewing Judge Portal as ${judge ? judge.name : 'Judge'}`);
+        }
+
+        function exitJudgePortalMode() {
+            isJudgePortalMode = false;
+            portalLockedJudgeId = null;
+            if (window.location.hash.includes('judge=')) {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            applyPortalChromeVisibility();
+            renderAll();
+            switchView('setup');
+            showToast('Switched to Organizer Mode');
+        }
             } else {
                 // Load rich sample data on first visit so user can immediately explore all 3 views
                 appState = JSON.parse(JSON.stringify(defaultSampleState));
@@ -1046,16 +1428,239 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="editJudge('${j.id}')" class="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition">
+                            <button onclick="copyJudgeShareLink('${j.id}')" title="Copy Personalized Link for ${escapeHTML(j.name)}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-link text-[11px]"></i>
+                                <span class="hidden sm:inline">Copy Link</span>
+                            </button>
+                            <button onclick="previewJudgePortal('${j.id}')" title="Preview Judge Portal" class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </button>
+                            <button onclick="editJudge('${j.id}')" title="Edit Judge" class="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition">
                                 <i class="fa-solid fa-pen text-xs"></i>
                             </button>
-                            <button onclick="deleteJudge('${j.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                            <button onclick="deleteJudge('${j.id}')" title="Remove Judge" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
                             </button>
                         </div>
                     </div>
                 `).join('');
             }
+        }
+
+        // =========================================================================
+        // SHARE JUDGE LINKS & BALLOT SUBMISSION / IMPORT HANDLERS
+        // =========================================================================
+        function copyJudgeShareLink(judgeId) {
+            const judge = appState.judges.find(j => j.id === judgeId);
+            if (!judge) return;
+            const url = generateJudgeShareUrl(judgeId, true);
+            copyTextToClipboard(url, `Copied personalized link for ${judge.name}!`);
+        }
+
+        function openShareLinksModal() {
+            const body = document.getElementById('shareLinksModalBody');
+            if (appState.judges.length === 0) {
+                body.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Add at least one judge in the Panel of Judges section to generate personalized links.</div>`;
+            } else {
+                body.innerHTML = appState.judges.map(j => {
+                    const shareUrl = generateJudgeShareUrl(j.id, true);
+                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
+                    return `
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-bold text-sm text-slate-900">${escapeHTML(j.name)}</span>
+                                    ${j.role ? `<span class="text-xs text-slate-500 ml-1.5">(${escapeHTML(j.role)})</span>` : ''}
+                                </div>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${scoredCount === appState.groups.length && appState.groups.length > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                                    ${scoredCount} / ${appState.groups.length} Groups Scored
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" readonly value="${escapeHTML(shareUrl)}"
+                                    class="flex-1 text-xs font-mono bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-600 focus:outline-none">
+                                <button onclick="copyJudgeShareLink('${j.id}')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition shrink-0 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-copy"></i>
+                                    <span>Copy Link</span>
+                                </button>
+                                <button onclick="closeShareLinksModal(); previewJudgePortal('${j.id}')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition shrink-0" title="Open Judge Portal">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            const modal = document.getElementById('shareLinksModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeShareLinksModal() {
+            const modal = document.getElementById('shareLinksModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyAllJudgeInvites() {
+            if (appState.judges.length === 0) {
+                showToast('No judges available to share', 'error');
+                return;
+            }
+            const eventName = appState.eventTitle || 'Competition Event';
+            const lines = [
+                `Judging Links — ${eventName}`,
+                `Please open your personalized link below to submit your scores:\n`
+            ];
+            appState.judges.forEach(j => {
+                lines.push(`• ${j.name}${j.role ? ` (${j.role})` : ''}:`);
+                lines.push(`  ${generateJudgeShareUrl(j.id, true)}\n`);
+            });
+            copyTextToClipboard(lines.join('\n'), 'Copied all judge invite links!');
+        }
+
+        // --- Judge Official Submission Receipt Modal ---
+        function saveAndOpenSubmissionReceipt() {
+            // If user filled out current form inputs validly, save them first before opening receipt
+            const inputs = document.querySelectorAll('.ballot-score-input');
+            let hasAllCurrentInputs = inputs.length > 0;
+            const criteriaScores = {};
+
+            for (const inp of inputs) {
+                const mechId = inp.dataset.mechId;
+                const max = Number(inp.dataset.max);
+                const val = parseFloat(inp.value);
+                if (inp.value === '' || isNaN(val) || val < 0 || val > max) {
+                    hasAllCurrentInputs = false;
+                    break;
+                }
+                criteriaScores[mechId] = val;
+            }
+
+            if (hasAllCurrentInputs && activeJudgeId && activeGroupId) {
+                const remarks = document.getElementById('ballotRemarks').value.trim();
+                if (!appState.scores[activeJudgeId]) appState.scores[activeJudgeId] = {};
+                appState.scores[activeJudgeId][activeGroupId] = {
+                    criteria: criteriaScores,
+                    remarks,
+                    updatedAt: Date.now()
+                };
+                saveState();
+                renderJudgeView();
+            }
+
+            openJudgeSubmissionReceiptModal();
+        }
+
+        function openJudgeSubmissionReceiptModal() {
+            if (!activeJudgeId) return;
+            const judge = appState.judges.find(j => j.id === activeJudgeId);
+            const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(activeJudgeId, g.id)).length;
+
+            if (scoredCount === 0) {
+                showToast('Please score and save at least one group before submitting.', 'error');
+                return;
+            }
+
+            const returnUrl = generateJudgeReturnUrl(activeJudgeId);
+            const encodedCode = encodePayload(generateJudgeSubmissionPayload(activeJudgeId));
+
+            document.getElementById('receiptModalTitle').textContent = `${judge ? judge.name : 'Judge'} — Official Ballot (${scoredCount}/${appState.groups.length} Groups)`;
+            document.getElementById('submissionReturnLinkField').value = returnUrl;
+            document.getElementById('submissionBallotCodeField').value = encodedCode;
+
+            const modal = document.getElementById('judgeSubmissionReceiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJudgeSubmissionReceiptModal() {
+            const modal = document.getElementById('judgeSubmissionReceiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copySubmissionReturnLink() {
+            const val = document.getElementById('submissionReturnLinkField').value;
+            copyTextToClipboard(val, 'Copied submission return link! Send this to the organizer.');
+        }
+
+        function copySubmissionBallotCode() {
+            const val = document.getElementById('submissionBallotCodeField').value;
+            copyTextToClipboard(val, 'Copied ballot code! Paste this to the organizer.');
+        }
+
+        // --- Organizer Import Ballot Modal ---
+        function openImportBallotModal() {
+            document.getElementById('importBallotInput').value = '';
+            const modal = document.getElementById('importBallotModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('importBallotInput').focus(), 50);
+        }
+
+        function closeImportBallotModal() {
+            const modal = document.getElementById('importBallotModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function processImportedBallotFromModal() {
+            const raw = document.getElementById('importBallotInput').value.trim();
+            if (!raw) {
+                showToast('Please paste a submission link or ballot code.', 'error');
+                return;
+            }
+
+            let token = raw;
+            if (raw.includes('#submit=')) {
+                token = raw.split('#submit=')[1].split('&')[0];
+            } else if (raw.includes('?submit=')) {
+                token = raw.split('?submit=')[1].split('&')[0];
+            }
+
+            if (mergeJudgeSubmissionPayload(token)) {
+                closeImportBallotModal();
+                renderAll();
+                switchView('scoreboard');
+            }
+        }
+
+        function mergeJudgeSubmissionPayload(encodedToken) {
+            const payload = decodePayload(encodedToken);
+            if (!payload || payload.type !== 'scorepulse_ballot_v1' || !payload.judgeId || !payload.scores) {
+                showToast('Invalid submission link or ballot code.', 'error');
+                return false;
+            }
+
+            // Ensure judge exists in organizer state
+            let targetJudge = appState.judges.find(j => j.id === payload.judgeId);
+            if (!targetJudge) {
+                targetJudge = {
+                    id: payload.judgeId,
+                    name: payload.judgeName || 'Imported Judge',
+                    role: payload.judgeRole || ''
+                };
+                appState.judges.push(targetJudge);
+            }
+
+            if (!appState.scores[targetJudge.id]) {
+                appState.scores[targetJudge.id] = {};
+            }
+
+            let mergedGroups = 0;
+            Object.keys(payload.scores).forEach(groupId => {
+                // Only merge if group exists in event
+                if (appState.groups.some(g => g.id === groupId)) {
+                    appState.scores[targetJudge.id][groupId] = payload.scores[groupId];
+                    mergedGroups++;
+                }
+            });
+
+            saveState();
+            showToast(`Merged scores for ${mergedGroups} group(s) from ${targetJudge.name}!`);
+            return true;
+        }
         }
 
         // =========================================================================
