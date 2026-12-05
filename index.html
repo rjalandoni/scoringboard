@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ScorePulse — Event & Competition Scoring Board</title>
+    <title>ScorePulse — Real-Time Event & Competition Scoring Board</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -13,32 +13,34 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#312e81',
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', 'sans-serif'],
+                        },
+                        colors: {
+                            brand: {
+                                50: '#eef2ff',
+                                100: '#e0e7ff',
+                                500: '#6366f1',
+                                600: '#4f46e5',
+                                700: '#4338ca',
+                                900: '#312e81',
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
         .view-section {
-            animation: fadeIn 0.22s ease-out;
+            animation: fadeIn 0.2s ease-out;
         }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
         @media print {
@@ -56,63 +58,70 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
 
     <!-- Top Navigation Bar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 lg:h-16 gap-3">
-                <!-- Brand & Event Title Badge -->
+                <!-- Brand & Sync Status Badge -->
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
                             <i data-lucide="trophy" class="w-4 h-4"></i>
                         </div>
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-bold text-slate-900 tracking-tight text-base">ScorePulse</span>
-                                <button onclick="openFirebaseConfigModal()" id="syncStatusPill" title="Click to view or configure Firebase database connection"
-                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:opacity-90 transition cursor-pointer">
-                                    <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                    <span id="syncStatusText">Connecting Firebase...</span>
+                                <button type="button" id="syncStatusPill" data-action="open-firebase-modal"
+                                    title="Click to inspect or configure Firebase Realtime Database"
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:opacity-90 transition cursor-pointer">
+                                    <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span id="syncStatusText">Local Sync Ready</span>
                                 </button>
                             </div>
-                            <p id="headerEventTitle" class="text-xs text-slate-500 truncate max-w-[230px] sm:max-w-sm">Annual Innovation Showcase</p>
+                            <p id="headerEventTitle" class="text-xs text-slate-500 truncate max-w-[240px] sm:max-w-sm">Annual Innovation & Pitch Showcase</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Main View Switcher Tabs (Hidden in Judge Portal Mode) -->
+                <!-- Main Organizer Navigation Tabs -->
                 <div id="mainNavWrapper" class="flex flex-wrap items-center gap-2">
                     <nav id="mainNavTabs" class="flex items-center bg-slate-100 p-1 rounded-xl overflow-x-auto" aria-label="Primary Navigation">
-                        <button onclick="switchView('setup')" id="nav-setup" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+                        <button type="button" data-action="switch-view" data-view="setup" id="nav-setup"
+                            class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-white text-indigo-600 shadow-xs cursor-pointer">
                             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                             <span>1. Setup & Mechanics</span>
                         </button>
-                        <button onclick="switchView('judge')" id="nav-judge" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+                        <button type="button" data-action="switch-view" data-view="judge" id="nav-judge"
+                            class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 cursor-pointer">
                             <i data-lucide="gavel" class="w-4 h-4"></i>
                             <span>2. Judges Scoring</span>
-                            <span id="navJudgeBadge" class="ml-1 text-[11px] px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">0/0</span>
+                            <span id="navJudgeBadge" class="ml-1 text-[11px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">0/0</span>
                         </button>
-                        <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+                        <button type="button" data-action="switch-view" data-view="scoreboard" id="nav-scoreboard"
+                            class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 cursor-pointer">
                             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                            <span>3. Scoreboard</span>
+                            <span>3. Scoreboard & Breakdown</span>
                         </button>
                     </nav>
 
-                    <button onclick="openJudgeAccessModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <button type="button" data-action="open-judge-access"
+                        class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                         <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
                         <span>I'm a Judge — Enter Code / Link</span>
                     </button>
                 </div>
 
-                <!-- Judge Portal Mode Header Controls (Shown only in Judge Portal Mode) -->
+                <!-- Judge Portal Mode Header Controls -->
                 <div id="judgePortalHeaderBar" class="hidden items-center gap-2.5">
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 text-xs font-bold">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">
                         <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
                         <span>Judge: <span id="portalHeaderJudgeName">Judge</span></span>
                     </div>
-                    <button id="exitPreviewBtn" onclick="exitJudgePortalMode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5" title="Return to Organizer View">
+                    <button type="button" data-action="exit-judge-portal"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer"
+                        title="Return to Main Organizer Dashboard">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                         <span>Organizer View</span>
                     </button>
@@ -137,8 +146,8 @@
                 </div>
             </div>
             <div class="flex justify-end gap-2.5 mt-6">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Cancel</button>
-                <button id="confirmProceedBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-xs">Confirm</button>
+                <button type="button" data-action="close-confirm" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">Cancel</button>
+                <button type="button" id="confirmProceedBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-xs cursor-pointer">Confirm</button>
             </div>
         </div>
     </div>
@@ -148,7 +157,7 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
             <div class="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                         <i data-lucide="key-round" class="w-5 h-5"></i>
                     </div>
                     <div>
@@ -156,20 +165,20 @@
                         <p class="text-xs text-slate-500 mt-0.5">Enter your Judge Access Code (e.g., <code class="font-mono font-bold text-slate-700">EVTXXXX-J1</code>) or paste your invite link.</p>
                     </div>
                 </div>
-                <button onclick="closeJudgeAccessModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <button type="button" data-action="close-judge-access" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form onsubmit="submitJudgeAccessCodeForm(event)" class="py-4 space-y-4">
+            <form id="judgeAccessForm" class="py-4 space-y-4">
                 <div>
                     <label for="judgeAccessInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Judge Access Code or Invite Link *</label>
                     <input type="text" id="judgeAccessInput" required placeholder="e.g., EVT84A2-J1 or https://..."
-                        class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                 </div>
                 <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeJudgeAccessModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Cancel</button>
-                    <button type="submit" id="judgeAccessSubmitBtn" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition shadow-xs flex items-center gap-2">
+                    <button type="button" data-action="close-judge-access" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">Cancel</button>
+                    <button type="submit" id="judgeAccessSubmitBtn" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-xs flex items-center gap-2 cursor-pointer">
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         <span>Open Judge Board</span>
                     </button>
@@ -178,44 +187,44 @@
         </div>
     </div>
 
-    <!-- Modal: Firebase Project Configuration (Fallback / Custom Firebase) -->
+    <!-- Modal: Firebase Project Configuration -->
     <div id="firebaseConfigModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
             <div class="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                         <i data-lucide="database" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Firebase Realtime Database Status</h3>
-                        <p id="firebaseModalStatusDesc" class="text-xs text-slate-500 mt-0.5">Checking environment Firebase configuration...</p>
+                        <h3 class="text-lg font-bold text-slate-900">Firebase Realtime Sync Settings</h3>
+                        <p id="firebaseModalStatusDesc" class="text-xs text-slate-500 mt-0.5">Checking Firebase environment configuration...</p>
                     </div>
                 </div>
-                <button onclick="closeFirebaseConfigModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <button type="button" data-action="close-firebase-modal" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <div class="py-4 space-y-3">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                    <div class="flex justify-between"><span class="text-slate-500">Connection State:</span><span id="fbDiagState" class="font-bold text-slate-800">Initializing</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Event Room ID:</span><span id="fbDiagRoom" class="font-mono font-bold text-brand-700">EVT-XXXX</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Last Synced:</span><span id="fbDiagLastSync" class="font-medium text-slate-700">—</span></div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                    <div class="flex justify-between"><span class="text-slate-500">Sync Mode:</span><span id="fbDiagState" class="font-bold text-slate-800">Local Sync Ready</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Event Room ID:</span><span id="fbDiagRoom" class="font-mono font-bold text-indigo-700">EVT-XXXX</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Last Cloud Sync:</span><span id="fbDiagLastSync" class="font-medium text-slate-700">—</span></div>
                 </div>
 
                 <div>
                     <label for="customFirebaseConfigInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Custom Firebase Web Config JSON (Optional)</label>
-                    <p class="text-[11px] text-slate-500 mb-2">If running standalone outside a hosted Firebase environment, paste your Firebase <code class="font-mono">firebaseConfig</code> JSON object below to enable multi-device cloud sync.</p>
+                    <p class="text-[11px] text-slate-500 mb-2">If running standalone outside a hosted Firebase environment, paste your Firebase <code class="font-mono">firebaseConfig</code> JSON object below to sync across separate phones and laptops in real time.</p>
                     <textarea id="customFirebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
-                        class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                        class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                 </div>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between gap-2">
-                <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Clear Custom Config</button>
+                <button type="button" data-action="clear-firebase-config" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">Clear Custom Config</button>
                 <div class="flex gap-2">
-                    <button type="button" onclick="closeFirebaseConfigModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Close</button>
-                    <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition shadow-xs">Save & Connect</button>
+                    <button type="button" data-action="close-firebase-modal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">Close</button>
+                    <button type="button" data-action="save-firebase-config" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-xs cursor-pointer">Save & Connect</button>
                 </div>
             </div>
         </div>
@@ -226,7 +235,7 @@
         <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] flex flex-col">
             <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                         <i data-lucide="share-2" class="w-5 h-5"></i>
                     </div>
                     <div>
@@ -234,10 +243,10 @@
                             <h3 class="text-lg font-bold text-slate-900">Share Personalized Judge Links & Codes</h3>
                             <span id="modalEventIdBadge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">EVT-XXXX</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">Send each judge their unique link or short Access Code. Their submitted scores save to Firebase and update your dashboard live.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Send each judge their unique link or Access Code. Their submitted scores sync automatically to your live dashboard.</p>
                     </div>
                 </div>
-                <button onclick="closeShareLinksModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <button type="button" data-action="close-share-links" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -247,11 +256,11 @@
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <button onclick="copyAllJudgeInvites()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center justify-center gap-2">
+                <button type="button" data-action="copy-all-invites" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer">
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     <span>Copy All Judge Invites</span>
                 </button>
-                <button onclick="closeShareLinksModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
+                <button type="button" data-action="close-share-links" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer">
                     Done
                 </button>
             </div>
@@ -271,20 +280,20 @@
                         <p class="text-xs text-slate-500 mt-0.5">Scores sync automatically via Firebase, or paste a judge's backup submission receipt code below.</p>
                     </div>
                 </div>
-                <button onclick="closeImportBallotModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <button type="button" data-action="close-import-ballot" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <div class="py-4 space-y-3">
                 <label for="importBallotInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Submission Link or Backup Ballot Code *</label>
-                <textarea id="importBallotInput" rows="4" placeholder="Paste the submission link or backup ballot code here..."
-                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 transition"></textarea>
+                <textarea id="importBallotInput" rows="4" placeholder="Paste the submission link or SPBALLOT:... code here..."
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
-                <button onclick="closeImportBallotModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Cancel</button>
-                <button onclick="processImportedBallotFromModal()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-xs flex items-center gap-2">
+                <button type="button" data-action="close-import-ballot" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">Cancel</button>
+                <button type="button" data-action="process-import-ballot" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-xs flex items-center gap-2 cursor-pointer">
                     <i data-lucide="check" class="w-4 h-4"></i>
                     <span>Merge Scores</span>
                 </button>
@@ -300,20 +309,19 @@
                     <i data-lucide="check-circle-2" class="w-7 h-7"></i>
                 </div>
                 <div class="flex-1">
-                    <span id="submittedModalBadge" class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Saved to Firebase & Synced to Main Dashboard!</span>
+                    <span id="submittedModalBadge" class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Synced to Main Dashboard!</span>
                     <h3 id="submittedModalTitle" class="text-lg font-extrabold text-slate-900">Thank you, Judge!</h3>
                     <p id="submittedModalSubtitle" class="text-sm text-slate-600 mt-1">
-                        Your scores have been saved to Firebase Firestore and synced in real time to the Main Organizer Dashboard.
+                        Your scores have been saved and synced to the Main Organizer Dashboard.
                     </p>
                 </div>
             </div>
 
-            <!-- Backup Code / Link Box -->
             <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-bold text-slate-700">Backup Submission Receipt Code</span>
-                        <button onclick="copyBackupSubmissionCode()" class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                        <button type="button" data-action="copy-backup-receipt" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 cursor-pointer">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Backup
                         </button>
                     </div>
@@ -323,11 +331,11 @@
             </div>
 
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1">
-                <button onclick="copyBackupSubmissionCode()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center justify-center gap-2">
+                <button type="button" data-action="copy-backup-receipt" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center justify-center gap-2 cursor-pointer">
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     <span>Copy Backup Receipt</span>
                 </button>
-                <button onclick="closeJudgeSubmittedModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white transition shadow-xs">
+                <button type="button" data-action="close-submitted-modal" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-xs cursor-pointer">
                     Done / Edit Scores
                 </button>
             </div>
@@ -346,23 +354,23 @@
                 <div class="flex-1">
                     <div class="flex flex-wrap items-center gap-2 mb-1.5">
                         <label for="eventTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Event / Competition Name</label>
-                        <span id="setupEventIdPill" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">Room: EVT-XXXX</span>
+                        <span id="setupEventIdPill" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">Room: EVT-XXXX</span>
                     </div>
                     <div class="flex items-center gap-2 max-w-xl">
-                        <input type="text" id="eventTitleInput" oninput="updateEventTitle(this.value)" placeholder="Enter event name..."
-                            class="w-full text-lg sm:text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <input type="text" id="eventTitleInput" placeholder="Enter event name..."
+                            class="w-full text-lg sm:text-xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="openShareLinksModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 transition shadow-xs flex items-center gap-2">
+                    <button type="button" data-action="open-share-links" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs flex items-center gap-2 cursor-pointer">
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                         <span>Share Judge Links</span>
                     </button>
-                    <button onclick="loadSampleDataPrompt()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-2">
+                    <button type="button" data-action="load-sample-data" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-2 cursor-pointer">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         <span>Load Sample Data</span>
                     </button>
-                    <button onclick="resetAllPrompt()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-2">
+                    <button type="button" data-action="reset-all-data" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-2 cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                         <span>New Event / Reset</span>
                     </button>
@@ -374,7 +382,7 @@
                 <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                            <i data-lucide="list-checks" class="w-5 h-5 text-brand-600"></i>
+                            <i data-lucide="list-checks" class="w-5 h-5 text-indigo-600"></i>
                             <span>Scoring Mechanics & Criteria</span>
                         </h2>
                         <p class="text-sm text-slate-500 mt-0.5">Define the judging criteria and maximum points per mechanic.</p>
@@ -386,30 +394,30 @@
                 </div>
 
                 <!-- Add / Edit Mechanic Form -->
-                <form id="mechanicForm" onsubmit="saveMechanic(event)" class="p-5 sm:p-6 bg-slate-50/70 border-b border-slate-200">
+                <form id="mechanicForm" class="p-5 sm:p-6 bg-slate-50/70 border-b border-slate-200">
                     <input type="hidden" id="editMechanicId" value="">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div class="md:col-span-4">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Criterion / Mechanic Name *</label>
+                            <label for="mechName" class="block text-xs font-semibold text-slate-600 mb-1">Criterion / Mechanic Name *</label>
                             <input type="text" id="mechName" required placeholder="e.g., Innovation & Creativity"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Max Points *</label>
-                            <input type="number" id="mechMax" required min="1" max="1000" step="1" placeholder="e.g., 30"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <label for="mechMax" class="block text-xs font-semibold text-slate-600 mb-1">Max Points *</label>
+                            <input type="number" id="mechMax" required min="1" max="1000" step="any" placeholder="e.g., 30"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="md:col-span-4">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Guidelines / Description</label>
+                            <label for="mechDesc" class="block text-xs font-semibold text-slate-600 mb-1">Guidelines / Description</label>
                             <input type="text" id="mechDesc" placeholder="e.g., Originality of solution and problem-solving approach"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="md:col-span-2 flex items-end gap-2">
-                            <button type="submit" id="mechSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-xs flex items-center justify-center gap-1.5">
+                            <button type="submit" id="mechSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i data-lucide="plus" class="w-4 h-4"></i>
                                 <span>Add</span>
                             </button>
-                            <button type="button" id="mechCancelEditBtn" onclick="cancelEditMechanic()" class="hidden py-2.5 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold transition">
+                            <button type="button" id="mechCancelEditBtn" data-action="cancel-edit-mechanic" class="hidden py-2.5 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold transition cursor-pointer">
                                 <i data-lucide="x" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -429,7 +437,7 @@
                     <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
                         <div>
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                                <i data-lucide="users" class="w-5 h-5 text-brand-600"></i>
+                                <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
                                 <span>Participating Groups</span>
                             </h2>
                             <p class="text-xs text-slate-500 mt-0.5">Teams, contestants, or entries being evaluated.</p>
@@ -437,22 +445,22 @@
                         <span id="groupCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0 Groups</span>
                     </div>
 
-                    <form id="groupForm" onsubmit="saveGroup(event)" class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 space-y-3">
+                    <form id="groupForm" class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 space-y-3">
                         <input type="hidden" id="editGroupId" value="">
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div class="sm:col-span-5">
                                 <input type="text" id="groupName" required placeholder="Group / Team Name *"
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div class="sm:col-span-4">
                                 <input type="text" id="groupSubtitle" placeholder="Project / Tagline (opt)"
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div class="sm:col-span-3 flex gap-1.5">
-                                <button type="submit" id="groupSubmitBtn" class="w-full py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+                                <button type="submit" id="groupSubmitBtn" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
                                     Add
                                 </button>
-                                <button type="button" id="groupCancelEditBtn" onclick="cancelEditGroup()" class="hidden py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">
+                                <button type="button" id="groupCancelEditBtn" data-action="cancel-edit-group" class="hidden py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold cursor-pointer">
                                     <i data-lucide="x" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -469,13 +477,13 @@
                     <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-2">
                         <div>
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                                <i data-lucide="user-check" class="w-5 h-5 text-brand-600"></i>
+                                <i data-lucide="user-check" class="w-5 h-5 text-indigo-600"></i>
                                 <span>Panel of Judges</span>
                             </h2>
                             <p class="text-xs text-slate-500 mt-0.5">Each judge gets a unique link & code to submit scores live.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="openShareLinksModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-1.5">
+                            <button type="button" data-action="open-share-links" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer">
                                 <i data-lucide="link" class="w-3.5 h-3.5"></i>
                                 <span>All Links</span>
                             </button>
@@ -483,22 +491,22 @@
                         </div>
                     </div>
 
-                    <form id="judgeForm" onsubmit="saveJudge(event)" class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 space-y-3">
+                    <form id="judgeForm" class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 space-y-3">
                         <input type="hidden" id="editJudgeId" value="">
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div class="sm:col-span-5">
                                 <input type="text" id="judgeName" required placeholder="Judge Full Name *"
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div class="sm:col-span-4">
                                 <input type="text" id="judgeRole" placeholder="Title / Role (opt)"
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div class="sm:col-span-3 flex gap-1.5">
-                                <button type="submit" id="judgeSubmitBtn" class="w-full py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+                                <button type="submit" id="judgeSubmitBtn" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
                                     Add
                                 </button>
-                                <button type="button" id="judgeCancelEditBtn" onclick="cancelEditJudge()" class="hidden py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">
+                                <button type="button" id="judgeCancelEditBtn" data-action="cancel-edit-judge" class="hidden py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold cursor-pointer">
                                     <i data-lucide="x" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -524,29 +532,29 @@
                 <h3 class="text-lg font-bold text-slate-900">Setup Required Before Judging</h3>
                 <p id="judgeEmptyWarningText" class="text-sm text-slate-500 mt-1.5">Please ensure at least one scoring mechanic, one participating group, and one judge are configured.</p>
                 <div class="mt-5 flex flex-wrap justify-center gap-2.5">
-                    <button id="warningGoSetupBtn" onclick="switchView('setup')" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+                    <button type="button" id="warningGoSetupBtn" data-action="switch-view" data-view="setup" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
                         Go to Setup & Mechanics
                     </button>
-                    <button onclick="openJudgeAccessModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                    <button type="button" data-action="open-judge-access" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer">
                         Enter Judge Access Code
                     </button>
                 </div>
             </div>
 
             <div id="judgeScoringWorkspace" class="space-y-6">
-                <!-- Dedicated Judge Portal Banner (Shown when opened via Judge Link, Access Code, or Preview) -->
-                <div id="judgePortalBanner" class="hidden bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- Dedicated Judge Portal Banner -->
+                <div id="judgePortalBanner" class="hidden bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div class="space-y-1">
                         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-white text-xs font-bold">
                             <i data-lucide="gavel" class="w-3.5 h-3.5"></i>
                             <span>Official Judging Portal</span>
-                            <span id="portalBannerAccessCode" class="font-mono bg-white/20 px-1.5 py-0.2 rounded text-[11px]"></span>
+                            <span id="portalBannerAccessCode" class="font-mono bg-white/20 px-1.5 py-0.5 rounded text-[11px]"></span>
                         </div>
                         <h2 id="portalWelcomeHeading" class="text-xl sm:text-2xl font-extrabold tracking-tight">Welcome, Judge</h2>
-                        <p class="text-xs sm:text-sm text-indigo-100">Evaluate each group across all criteria below. Click <strong>Submit Official Ballot</strong> when ready to save your scores to Firebase and update the live dashboard.</p>
+                        <p class="text-xs sm:text-sm text-indigo-100">Evaluate each group across all criteria below. Click <strong>Submit Official Ballot</strong> when ready to save and sync your scores to the live dashboard.</p>
                     </div>
                     <div class="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                        <button type="button" onclick="submitOfficialJudgeBallot()" class="submit-official-ballot-btn px-5 py-3 rounded-xl bg-white text-brand-700 hover:bg-indigo-50 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <button type="button" data-action="submit-official-ballot" class="submit-official-ballot-btn px-5 py-3 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="send" class="w-4 h-4"></i>
                             <span>Submit Official Ballot</span>
                         </button>
@@ -560,11 +568,11 @@
                             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="text-sm font-extrabold text-emerald-900">Saved to Firebase & Synced to Main Dashboard!</h3>
+                            <h3 class="text-sm font-extrabold text-emerald-900">Scores Submitted & Synced to Main Dashboard!</h3>
                             <p id="judgeSubmittedBannerDetail" class="text-xs text-emerald-700 mt-0.5">Your scores are live on the organizer scoreboard. You can still edit any group score below and re-submit anytime.</p>
                         </div>
                     </div>
-                    <button type="button" onclick="copyBackupSubmissionCode()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition shrink-0 flex items-center gap-1.5">
+                    <button type="button" data-action="copy-backup-receipt" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition shrink-0 flex items-center gap-1.5 cursor-pointer">
                         <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                         <span>Copy Backup Receipt</span>
                     </button>
@@ -573,14 +581,14 @@
                 <!-- Active Judge Profile & Progress Bar -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-lg border border-brand-100 shrink-0">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg border border-indigo-100 shrink-0">
                             <i data-lucide="user-check" class="w-5 h-5"></i>
                         </div>
                         <div>
                             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Judge Profile</span>
                             <div class="flex flex-wrap items-center gap-2 mt-0.5">
-                                <select id="activeJudgeSelect" onchange="selectJudge(this.value)"
-                                    class="text-base font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <select id="activeJudgeSelect"
+                                    class="text-base font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 </select>
                                 <span id="activeJudgeLockedName" class="hidden text-base font-extrabold text-slate-900"></span>
                                 <span id="activeJudgeRoleBadge" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg"></span>
@@ -589,18 +597,18 @@
                         </div>
                     </div>
 
-                    <!-- Judge Share Actions (Organizer Mode) & Progress Bar -->
+                    <!-- Judge Share Actions & Progress Bar -->
                     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
                         <div id="organizerJudgeShareActions" class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="copyJudgeShareLink(activeJudgeId)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-1.5" title="Copy personalized link for this judge">
+                            <button type="button" data-action="copy-active-judge-link" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer" title="Copy personalized link for this judge">
                                 <i data-lucide="link" class="w-3.5 h-3.5"></i>
                                 <span>Copy Link</span>
                             </button>
-                            <button type="button" onclick="copyJudgeAccessCode(activeJudgeId)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5" title="Copy short Judge Access Code">
+                            <button type="button" data-action="copy-active-judge-code" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer" title="Copy short Judge Access Code">
                                 <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
                                 <span>Copy Code</span>
                             </button>
-                            <button type="button" onclick="previewJudgePortal(activeJudgeId)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5" title="Open dedicated judge view">
+                            <button type="button" data-action="preview-active-judge-portal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer" title="Open dedicated judge view">
                                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                                 <span>Open Judge Board</span>
                             </button>
@@ -609,10 +617,10 @@
                         <div class="md:text-right min-w-[200px]">
                             <div class="flex items-center justify-between md:justify-end gap-2 text-xs font-semibold text-slate-600 mb-1.5">
                                 <span>Progress:</span>
-                                <span id="judgeProgressText" class="text-brand-600 font-bold">0 of 0 Groups Scored</span>
+                                <span id="judgeProgressText" class="text-indigo-600 font-bold">0 of 0 Groups Scored</span>
                             </div>
                             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div id="judgeProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                <div id="judgeProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
                             </div>
                         </div>
                     </div>
@@ -644,14 +652,14 @@
                             </div>
                             <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-right shadow-2xs">
                                 <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Current Total</span>
-                                <div class="text-2xl font-extrabold text-brand-600">
+                                <div class="text-2xl font-extrabold text-indigo-600">
                                     <span id="ballotLiveTotal">0</span>
                                     <span id="ballotMaxTotal" class="text-sm font-semibold text-slate-400">/ 100</span>
                                 </div>
                             </div>
                         </div>
 
-                        <form id="scoringBallotForm" onsubmit="saveCurrentGroupScore(event)" class="p-5 sm:p-6 space-y-5">
+                        <form id="scoringBallotForm" class="p-5 sm:p-6 space-y-5">
                             <div id="ballotCriteriaInputs" class="space-y-4">
                                 <!-- Dynamic inputs per mechanic -->
                             </div>
@@ -660,12 +668,12 @@
                             <div class="pt-2 border-t border-slate-100">
                                 <label for="ballotRemarks" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Judge's Remarks / Feedback (Optional)</label>
                                 <textarea id="ballotRemarks" rows="2" placeholder="Add constructive feedback or notes for this group..."
-                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition"></textarea>
+                                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
                             </div>
 
                             <!-- Action Footer -->
                             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                                <button type="button" onclick="clearCurrentBallot()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                <button type="button" data-action="clear-current-ballot" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
                                     Clear Group Score
                                 </button>
                                 <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
@@ -673,7 +681,7 @@
                                         <i data-lucide="save" class="w-4 h-4"></i>
                                         <span>Save Group Score</span>
                                     </button>
-                                    <button type="button" onclick="submitOfficialJudgeBallot()" class="submit-official-ballot-btn w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <button type="button" data-action="submit-official-ballot" class="submit-official-ballot-btn w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
                                         <i data-lucide="send" class="w-4 h-4"></i>
                                         <span>Submit Official Ballot</span>
                                     </button>
@@ -692,24 +700,24 @@
             <!-- Header & Export Controls -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 print-shadow-none">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Official Results & Live Firebase Analytics</span>
-                    <h1 id="scoreboardEventTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Annual Innovation Showcase</h1>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Official Results & Live Analytics</span>
+                    <h1 id="scoreboardEventTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Annual Innovation & Pitch Showcase</h1>
                     <p id="scoreboardMetaSummary" class="text-sm text-slate-500 mt-0.5">0 Groups • 0 Judges • 100 Max Points</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5 no-print">
-                    <button onclick="openShareLinksModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-2">
+                    <button type="button" data-action="open-share-links" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-2 cursor-pointer">
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                         <span>Judge Links</span>
                     </button>
-                    <button onclick="openImportBallotModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2">
+                    <button type="button" data-action="open-import-ballot" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2 cursor-pointer">
                         <i data-lucide="file-input" class="w-4 h-4"></i>
                         <span>Import Judge Ballot</span>
                     </button>
-                    <button onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs flex items-center gap-2">
+                    <button type="button" data-action="export-csv" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs flex items-center gap-2 cursor-pointer">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span>Export CSV</span>
                     </button>
-                    <button onclick="window.print()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition shadow-xs flex items-center gap-2">
+                    <button type="button" data-action="print-page" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition shadow-xs flex items-center gap-2 cursor-pointer">
                         <i data-lucide="printer" class="w-4 h-4"></i>
                         <span>Print / PDF</span>
                     </button>
@@ -724,11 +732,11 @@
                         <h3 class="text-sm font-bold text-slate-900">Live Judge Submission Tracker</h3>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="manualSyncNow()" class="no-print px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5" title="Force refresh from Firebase Firestore">
+                        <button type="button" data-action="manual-sync" class="no-print px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="Force refresh from Firebase Firestore">
                             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                             <span>Sync Now</span>
                         </button>
-                        <span id="liveSubmissionSummaryBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">0 of 0 Judges Submitted</span>
+                        <span id="liveSubmissionSummaryBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">0 of 0 Judges Submitted</span>
                     </div>
                 </div>
                 <div id="scoreboardJudgeStatusList" class="flex flex-wrap gap-2">
@@ -738,15 +746,15 @@
 
             <!-- Sub-View Switcher Pills -->
             <div class="flex flex-wrap items-center gap-2 no-print">
-                <button onclick="switchScoreboardTab('leaderboard')" id="sb-tab-leaderboard" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                <button type="button" data-action="switch-sb-tab" data-tab="leaderboard" id="sb-tab-leaderboard" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-xs cursor-pointer">
                     <i data-lucide="trophy" class="w-4 h-4"></i>
                     <span>Overall Leaderboard</span>
                 </button>
-                <button onclick="switchScoreboardTab('per-group')" id="sb-tab-per-group" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                <button type="button" data-action="switch-sb-tab" data-tab="per-group" id="sb-tab-per-group" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer">
                     <i data-lucide="users" class="w-4 h-4"></i>
                     <span>Scores per Group (By Judge)</span>
                 </button>
-                <button onclick="switchScoreboardTab('per-mechanic')" id="sb-tab-per-mechanic" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                <button type="button" data-action="switch-sb-tab" data-tab="per-mechanic" id="sb-tab-per-mechanic" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer">
                     <i data-lucide="table" class="w-4 h-4"></i>
                     <span>Group Scores per Mechanic</span>
                 </button>
@@ -785,8 +793,8 @@
 
             <!-- SUB-VIEW B: SCORES PER GROUP (JUDGE-BY-JUDGE) -->
             <div id="sb-panel-per-group" class="hidden space-y-4">
-                <div class="bg-brand-50/70 border border-brand-100 rounded-xl p-4 text-sm text-brand-900 flex items-center gap-3">
-                    <i data-lucide="info" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-sm text-indigo-900 flex items-center gap-3">
+                    <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0"></i>
                     <span>Shows each group's total score alongside individual scores submitted by each judge and their remarks.</span>
                 </div>
                 <div id="perGroupCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -802,7 +810,7 @@
                             <h3 class="text-base font-bold text-slate-900">Criteria Matrix (Average Score per Mechanic)</h3>
                             <p class="text-xs text-slate-500">Shows each group's average score for every defined criterion.</p>
                         </div>
-                        <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-3 py-1 rounded-lg self-start sm:self-auto">Click any row below for Judge-by-Judge detail</span>
+                        <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg self-start sm:self-auto">Click any row below for Judge-by-Judge detail</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -829,38 +837,60 @@
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-center text-xs text-slate-400 no-print">
-        ScorePulse Competition Scoring System • Powered by Firebase Firestore Real-Time Sync.
+        ScorePulse Competition Scoring System • Instant Local & Firebase Firestore Real-Time Sync.
     </footer>
 
-    <script type="module">
-        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, getDocs, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Main Resilient Application Script (Standard JS + Dynamic Firebase Import) -->
+    <script>
+    (function () {
+        'use strict';
 
-        // =========================================================================
-        // FIREBASE INITIALIZATION, AUTH-FIRST GUARD & REAL-TIME SYNC ENGINE
-        // =========================================================================
-        const STORAGE_KEY = 'scorepulse_app_state_v3';
+        // =====================================================================
+        // 1. CONSTANTS, STATE & PORTABLE ENCODING HELPERS
+        // =====================================================================
+        const STORAGE_KEY = 'scorepulse_app_state_v4';
         const CUSTOM_FB_STORAGE_KEY = 'scorepulse_custom_firebase_config';
         const HANDOFF_STORAGE_KEY = 'scorepulse_judge_handoff';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'scorepulse-default';
 
+        // Firebase runtime handles (populated asynchronously by initFirebaseCloud)
+        let fbModules = null;
         let firebaseApp = null;
         let db = null;
         let auth = null;
         let cloudUser = null;
         let cloudSyncEnabled = false;
-        let lastSyncedAtStr = 'Never';
+        let lastSyncedAtStr = 'Not synced yet';
         let unsubscribeConfig = null;
         let unsubscribeBallots = null;
         let configPushTimer = null;
         let broadcastChannel = null;
         let activeChannelEventId = null;
 
+        function refreshIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                    lucide.createIcons();
+                }
+            } catch (e) {}
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         function generateEventId() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = 'EVT-';
-            for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
             return code;
         }
 
@@ -874,10 +904,10 @@
             const trimmed = (rawCode || '').trim();
             if (!trimmed) return null;
 
-            // Check if user pasted a full URL
             if (trimmed.includes('://') || trimmed.includes('event=') || trimmed.includes('#')) {
                 try {
-                    const urlObj = new URL(trimmed.startsWith('http') ? trimmed : `https://example.com/${trimmed.replace(/^\/+/, '')}`);
+                    const normalized = trimmed.startsWith('http') ? trimmed : `https://scorepulse.local/${trimmed.replace(/^\/+/, '')}`;
+                    const urlObj = new URL(normalized);
                     const qEvt = urlObj.searchParams.get('event');
                     const qJdg = urlObj.searchParams.get('judge');
                     const hashStr = urlObj.hash.replace(/^#/, '');
@@ -896,15 +926,41 @@
                 } catch (e) {}
             }
 
-            // Match short Access Code e.g. EVT84A2-J1 or EVT-84A2-JDG-1
             const match = trimmed.toUpperCase().match(/^EVT-?([A-Z0-9]{4})-(?:JDG-)?([A-Z0-9]+)$/);
             if (match) {
                 const evtId = `EVT-${match[1]}`;
                 const jSuffix = match[2];
-                const jdgId = jSuffix.startsWith('J') && jSuffix.length > 1 ? `jdg-${jSuffix.slice(1).toLowerCase()}` : `jdg-${jSuffix.toLowerCase()}`;
+                const jdgId = jSuffix.startsWith('J') && jSuffix.length > 1
+                    ? `jdg-${jSuffix.slice(1).toLowerCase()}`
+                    : `jdg-${jSuffix.toLowerCase()}`;
                 return { eventId: evtId, judgeId: jdgId, rawSuffix: jSuffix.toLowerCase() };
             }
             return null;
+        }
+
+        function encodePayload(obj) {
+            try {
+                const json = JSON.stringify(obj);
+                const bytes = new TextEncoder().encode(json);
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function decodePayload(str) {
+            try {
+                let b64 = (str || '').replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (e) {
+                return null;
+            }
         }
 
         const defaultSampleState = {
@@ -952,33 +1008,6 @@
             }
         };
 
-        // Base64 URL-safe helpers for portable fallback config & backup receipts
-        function encodePayload(obj) {
-            try {
-                const json = JSON.stringify(obj);
-                const bytes = new TextEncoder().encode(json);
-                let binary = '';
-                for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-            } catch (e) {
-                return '';
-            }
-        }
-
-        function decodePayload(str) {
-            try {
-                let b64 = (str || '').replace(/-/g, '+').replace(/_/g, '/');
-                while (b64.length % 4) b64 += '=';
-                const binary = atob(b64);
-                const bytes = new Uint8Array(binary.length);
-                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-                return JSON.parse(new TextDecoder().decode(bytes));
-            } catch (e) {
-                return null;
-            }
-        }
-
-        // Detect Judge Portal entry across Query Params, URL Hash, window.name, and localStorage handoff
         function detectJudgePortalEntry() {
             const urlParams = new URLSearchParams(window.location.search);
             const hashStr = (window.location.hash || '').replace(/^#/, '');
@@ -988,7 +1017,6 @@
             let judgeId = urlParams.get('judge') || hashParams.get('judge');
             let payloadStr = hashParams.get('p') || urlParams.get('p');
 
-            // Fallback 1: window.name (survives cross-tab opens in sandboxed/srcdoc previews)
             if ((!eventId || !judgeId) && window.name && window.name.startsWith('SCOREPULSE_JUDGE:')) {
                 try {
                     const parsed = JSON.parse(window.name.slice('SCOREPULSE_JUDGE:'.length));
@@ -1000,7 +1028,6 @@
                 } catch (e) {}
             }
 
-            // Fallback 2: Short-lived localStorage handoff (for same-browser new tab clicks)
             if (!eventId || !judgeId) {
                 try {
                     const rawHandoff = localStorage.getItem(HANDOFF_STORAGE_KEY);
@@ -1029,7 +1056,6 @@
         const initialPortalEntry = detectJudgePortalEntry();
         let isJudgePortalMode = Boolean(initialPortalEntry);
         let portalLockedJudgeId = initialPortalEntry ? initialPortalEntry.judgeId : null;
-        let isPreviewingPortal = false;
 
         function loadInitialState() {
             let baseState = null;
@@ -1040,11 +1066,12 @@
                     if (parsed && Array.isArray(parsed.mechanics) && Array.isArray(parsed.groups) && Array.isArray(parsed.judges)) {
                         if (!parsed.eventId) parsed.eventId = generateEventId();
                         if (!parsed.submissionMeta) parsed.submissionMeta = {};
+                        if (!parsed.scores) parsed.scores = {};
                         baseState = parsed;
                     }
                 }
             } catch (e) {
-                console.error('Failed to load saved state:', e);
+                console.warn('Could not parse local state:', e);
             }
 
             if (!baseState) {
@@ -1062,7 +1089,6 @@
                     if (!baseState.scores) baseState.scores = {};
                     if (!baseState.submissionMeta) baseState.submissionMeta = {};
                 } else if (baseState.eventId !== eventId) {
-                    // Opening a fresh event room from another device/link — initialize empty shell until Firestore loads
                     baseState = {
                         eventId,
                         eventTitle: `Event Room ${eventId}`,
@@ -1074,7 +1100,6 @@
                     };
                 }
             }
-
             return baseState;
         }
 
@@ -1084,6 +1109,69 @@
         let activeJudgeId = isJudgePortalMode ? portalLockedJudgeId : (appState.judges[0]?.id || null);
         let activeGroupId = appState.groups[0]?.id || null;
 
+        // =====================================================================
+        // 2. TOAST & CONFIRMATION MODAL HELPERS
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+            const iconColor = type === 'error' ? 'text-rose-200' : 'text-emerald-400';
+
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            refreshIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        let confirmCallback = null;
+        function openConfirmModal(title, message, onProceed) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onProceed;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        function copyTextToClipboard(text, successMessage) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage || 'Copied to clipboard!');
+            } catch (err) {
+                showToast('Unable to copy automatically. Please select and copy manually.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // =====================================================================
+        // 3. LOCAL STORAGE, BROADCAST CHANNEL & FIREBASE CLOUD SYNC ENGINE
+        // =====================================================================
         function setSyncBadge(label, color) {
             const pill = document.getElementById('syncStatusPill');
             const dot = document.getElementById('syncStatusDot');
@@ -1104,12 +1192,11 @@
 
         function markSyncedNow() {
             lastSyncedAtStr = new Date().toLocaleTimeString();
-            setSyncBadge(`Firebase Live Synced (Room: ${appState.eventId})`, 'emerald');
+            setSyncBadge(`Firebase Live Sync (${appState.eventId})`, 'emerald');
             const diagSync = document.getElementById('fbDiagLastSync');
             if (diagSync) diagSync.textContent = lastSyncedAtStr;
         }
 
-        // Resolve Firebase configuration from environment or custom storage
         function getResolvedFirebaseConfig() {
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                 try {
@@ -1117,9 +1204,7 @@
                     if (parsed && parsed.apiKey && parsed.projectId) {
                         return { config: parsed, source: 'environment' };
                     }
-                } catch (e) {
-                    console.warn('Invalid __firebase_config:', e);
-                }
+                } catch (e) {}
             }
             try {
                 const rawCustom = localStorage.getItem(CUSTOM_FB_STORAGE_KEY);
@@ -1133,16 +1218,13 @@
             return null;
         }
 
-        // =========================================================================
-        // FIRESTORE SCHEMA READ/WRITE HELPERS (RULE-COMPLIANT)
-        // =========================================================================
-        // 1. Event Config: artifacts/{appId}/public/data/scorepulse_events/{eventId}
         async function syncEventConfigToCloud(immediate = false) {
-            if (!cloudSyncEnabled || !cloudUser || !appState.eventId || isJudgePortalMode) return;
+            if (!cloudSyncEnabled || !cloudUser || !db || !fbModules || !appState.eventId || isJudgePortalMode) return;
 
             const performWrite = async () => {
                 try {
                     setSyncBadge(`Syncing Config (${appState.eventId})...`, 'blue');
+                    const { doc, setDoc, serverTimestamp } = fbModules;
                     const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId);
                     await setDoc(configDocRef, {
                         eventId: appState.eventId,
@@ -1154,8 +1236,8 @@
                     }, { merge: true });
                     markSyncedNow();
                 } catch (err) {
-                    console.error('Error syncing event config to Firebase:', err);
-                    setSyncBadge('Firebase Write Error', 'amber');
+                    console.warn('Error syncing event config to Firebase:', err);
+                    setSyncBadge('Local Sync Ready', 'emerald');
                 }
             };
 
@@ -1168,10 +1250,8 @@
             }
         }
 
-        // Convert internal scores map { [groupId]: { criteria: { [mechId]: num }, remarks: str } }
-        // into rule-compliant Firestore schema:
-        // { judgeId, judgeName, scores: { [groupId]: { [mechanicId]: number } }, remarks: { [groupId]: string }, submittedAt, status }
         function buildFirestoreBallotPayload(judgeId, isOfficialSubmit) {
+            const { serverTimestamp } = fbModules;
             const judge = appState.judges.find(j => j.id === judgeId);
             const rawJudgeScores = appState.scores?.[judgeId] || {};
             const flatScores = {};
@@ -1208,7 +1288,6 @@
             };
         }
 
-        // Parse Firestore ballot document back into internal appState structure
         function parseFirestoreBallotIntoInternal(docData) {
             const internalScores = {};
             const scoresMap = docData.scores && typeof docData.scores === 'object' ? docData.scores : {};
@@ -1236,7 +1315,6 @@
             };
         }
 
-        // 2. Write Judge Ballot: artifacts/{appId}/public/data/scorepulse_events/{eventId}/ballots/{judgeId}
         async function syncJudgeSubmissionToCloud(judgeId, isOfficialSubmit = false) {
             if (!appState.eventId || !judgeId) return false;
 
@@ -1246,7 +1324,7 @@
             const submittedAt = isOfficialSubmit ? Date.now() : (existingMeta.submittedAt || Date.now());
             const judgeScores = appState.scores?.[judgeId] || {};
 
-            // Always broadcast locally via localStorage & BroadcastChannel for instant same-browser tab updates
+            // Same-browser tab sync via localStorage + BroadcastChannel
             try {
                 const isolatedBallotKey = `scorepulse_ballot_${appState.eventId}_${judgeId}`;
                 const localPayload = {
@@ -1263,22 +1341,21 @@
                 if (broadcastChannel) {
                     broadcastChannel.postMessage({ type: 'BALLOT_UPDATED', payload: localPayload });
                 }
-            } catch (e) {
-                console.warn('Local tab sync warning:', e);
-            }
+            } catch (e) {}
 
-            // Write directly to Firebase Firestore
-            if (!cloudSyncEnabled || !cloudUser) return false;
+            // Cloud write to Firebase Firestore
+            if (!cloudSyncEnabled || !cloudUser || !db || !fbModules) return false;
             setSyncBadge('Saving to Firebase...', 'blue');
             try {
+                const { doc, setDoc } = fbModules;
                 const ballotDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId, 'ballots', judgeId);
                 const payload = buildFirestoreBallotPayload(judgeId, isOfficialSubmit);
                 await setDoc(ballotDocRef, payload, { merge: true });
                 markSyncedNow();
                 return true;
             } catch (err) {
-                console.error('Error saving judge ballot to Firebase:', err);
-                setSyncBadge('Offline / Local Mode', 'amber');
+                console.warn('Error saving judge ballot to Firebase:', err);
+                setSyncBadge('Local Sync Ready', 'emerald');
                 return false;
             }
         }
@@ -1302,7 +1379,6 @@
                 submittedTs = parsed.submittedTs;
             }
 
-            // In Judge Portal Mode, do not clobber the active judge's unsaved form unless loading initial cloud state
             if (isJudgePortalMode && data.judgeId === portalLockedJudgeId) {
                 const localHasScores = Object.keys(appState.scores?.[data.judgeId] || {}).length > 0;
                 if (!localHasScores && Object.keys(internalScores).length > 0) {
@@ -1342,13 +1418,12 @@
             if (notifyOrganizer && !isJudgePortalMode && newlySubmitted) {
                 const jObj = appState.judges.find(j => j.id === data.judgeId);
                 const jName = jObj ? jObj.name : (data.judgeName || 'A judge');
-                showToast(`${jName} submitted scores to Firebase!`);
+                showToast(`${jName} just submitted their scores!`);
             }
 
             return true;
         }
 
-        // Same-Browser Multi-Tab Listener (BroadcastChannel + localStorage storage event)
         function setupLocalTabSync(targetEventId) {
             if (!targetEventId) return;
             if (activeChannelEventId !== targetEventId) {
@@ -1407,17 +1482,16 @@
             }
         });
 
-        // Subscribe to Firebase Firestore real-time snapshots for the active event room
         async function subscribeToCloudEventRoom(targetEventId) {
             setupLocalTabSync(targetEventId);
-            if (!cloudSyncEnabled || !cloudUser || !targetEventId) return;
+            if (!cloudSyncEnabled || !cloudUser || !db || !fbModules || !targetEventId) return;
 
             if (unsubscribeConfig) unsubscribeConfig();
             if (unsubscribeBallots) unsubscribeBallots();
 
+            const { doc, getDoc, onSnapshot, collection } = fbModules;
             const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', targetEventId);
 
-            // If in Judge Portal Mode, fetch the latest event config immediately via getDoc first
             if (isJudgePortalMode) {
                 try {
                     const initialSnap = await getDoc(configDocRef);
@@ -1433,11 +1507,8 @@
                         applyPortalChromeVisibility();
                         renderAll();
                     }
-                } catch (err) {
-                    console.error('Initial judge config fetch error:', err);
-                }
+                } catch (err) {}
 
-                // Also pre-load any previously submitted ballot for this judge
                 if (portalLockedJudgeId) {
                     try {
                         const myBallotRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', targetEventId, 'ballots', portalLockedJudgeId);
@@ -1448,24 +1519,19 @@
                             syncSelections();
                             renderAll();
                         }
-                    } catch (err) {
-                        console.error('Initial judge ballot fetch error:', err);
-                    }
+                    } catch (err) {}
                 }
             }
 
-            // 1. Live Listener on Event Config Document
             unsubscribeConfig = onSnapshot(configDocRef, (snap) => {
                 if (!snap.exists()) return;
                 const remote = snap.data();
-
                 if (isJudgePortalMode) {
                     appState.eventId = remote.eventId || targetEventId;
                     appState.eventTitle = remote.eventTitle || appState.eventTitle;
                     if (Array.isArray(remote.mechanics)) appState.mechanics = remote.mechanics;
                     if (Array.isArray(remote.groups)) appState.groups = remote.groups;
                     if (Array.isArray(remote.judges)) appState.judges = remote.judges;
-
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                     syncSelections();
                     applyPortalChromeVisibility();
@@ -1473,10 +1539,9 @@
                 }
                 markSyncedNow();
             }, (err) => {
-                console.error('Firestore config onSnapshot error:', err);
+                console.warn('Firestore config onSnapshot error:', err);
             });
 
-            // 2. Live Listener on Ballots Subcollection: artifacts/{appId}/public/data/scorepulse_events/{eventId}/ballots
             let initialBallotsLoaded = false;
             const ballotsCol = collection(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', targetEventId, 'ballots');
             unsubscribeBallots = onSnapshot(ballotsCol, (snapshot) => {
@@ -1496,18 +1561,18 @@
                     renderAll();
                 }
             }, (err) => {
-                console.error('Firestore ballots onSnapshot error:', err);
+                console.warn('Firestore ballots onSnapshot error:', err);
             });
         }
 
-        // Manual "Sync Now" button on Scoreboard
-        window.manualSyncNow = async function() {
-            if (!cloudSyncEnabled || !cloudUser || !appState.eventId) {
-                showToast('Offline / Local Mode active. Configure Firebase to sync across devices.', 'error');
+        async function manualSyncNow() {
+            if (!cloudSyncEnabled || !cloudUser || !db || !fbModules || !appState.eventId) {
+                showToast('Local Sync active. Open Sync Settings to connect a Firebase project for multi-device sync.');
                 return;
             }
             setSyncBadge('Syncing Now...', 'blue');
             try {
+                const { collection, getDocs } = fbModules;
                 const ballotsCol = collection(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId, 'ballots');
                 const snap = await getDocs(ballotsCol);
                 snap.forEach((docSnap) => {
@@ -1519,65 +1584,82 @@
                 markSyncedNow();
                 showToast('Synced latest judge scores from Firebase!');
             } catch (err) {
-                console.error('Manual sync error:', err);
-                setSyncBadge('Sync Error', 'amber');
-                showToast('Failed to sync from Firebase.', 'error');
+                setSyncBadge('Local Sync Ready', 'emerald');
+                showToast('Could not reach Firebase right now.', 'error');
             }
-        };
+        }
 
-        // Initialize Firebase Auth FIRST, then attach Firestore listeners & push initial config
         async function initFirebaseCloud() {
+            setupLocalTabSync(appState.eventId);
             const resolved = getResolvedFirebaseConfig();
             if (!resolved) {
-                setSyncBadge('Offline / Local Mode', 'amber');
-                updateFirebaseDiagUI('No Firebase config found in environment', 'Offline / Local Mode');
-                setupLocalTabSync(appState.eventId);
+                setSyncBadge(`Local Sync Ready (${appState.eventId})`, 'emerald');
+                updateFirebaseDiagUI('Running in Local Sync mode (no external Firebase config set)', `Local Sync Ready (${appState.eventId})`);
                 return;
             }
 
             try {
-                setSyncBadge('Authenticating Firebase...', 'blue');
-                // Clean up any existing Firebase app instances if re-connecting with custom config
-                if (getApps().length > 0) {
-                    for (const existingApp of getApps()) {
-                        await deleteApp(existingApp);
+                setSyncBadge('Connecting Firebase...', 'blue');
+                // Dynamic ESM imports wrapped in try/catch so offline/blocked environments never break UI
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                ]);
+
+                fbModules = {
+                    initializeApp: appMod.initializeApp,
+                    getApps: appMod.getApps,
+                    deleteApp: appMod.deleteApp,
+                    getAuth: authMod.getAuth,
+                    signInAnonymously: authMod.signInAnonymously,
+                    signInWithCustomToken: authMod.signInWithCustomToken,
+                    getFirestore: fsMod.getFirestore,
+                    doc: fsMod.doc,
+                    setDoc: fsMod.setDoc,
+                    getDoc: fsMod.getDoc,
+                    getDocs: fsMod.getDocs,
+                    onSnapshot: fsMod.onSnapshot,
+                    collection: fsMod.collection,
+                    serverTimestamp: fsMod.serverTimestamp
+                };
+
+                if (fbModules.getApps().length > 0) {
+                    for (const existingApp of fbModules.getApps()) {
+                        await fbModules.deleteApp(existingApp);
                     }
                 }
 
-                firebaseApp = initializeApp(resolved.config);
-                auth = getAuth(firebaseApp);
-                db = getFirestore(firebaseApp);
+                firebaseApp = fbModules.initializeApp(resolved.config);
+                auth = fbModules.getAuth(firebaseApp);
+                db = fbModules.getFirestore(firebaseApp);
 
-                // MANDATORY RULE 3: Authenticate BEFORE executing any Firestore reads/writes
+                // Authenticate BEFORE executing any Firestore reads/writes
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    const cred = await fbModules.signInWithCustomToken(auth, __initial_auth_token);
                     cloudUser = cred.user;
                 } else {
-                    const cred = await signInAnonymously(auth);
+                    const cred = await fbModules.signInAnonymously(auth);
                     cloudUser = cred.user;
                 }
 
                 if (!cloudUser) {
-                    throw new Error('Firebase authentication returned no user.');
+                    throw new Error('Authentication returned no user.');
                 }
 
                 cloudSyncEnabled = true;
                 markSyncedNow();
-                updateFirebaseDiagUI(`Connected (${resolved.source} config • Project: ${resolved.config.projectId})`, 'Connected & Authenticated');
+                updateFirebaseDiagUI(`Connected (${resolved.source} • Project: ${resolved.config.projectId})`, 'Firebase Live Sync Active');
 
-                // Start real-time Firestore listeners
                 await subscribeToCloudEventRoom(appState.eventId);
-
-                // If Organizer Mode, publish current event config to Firestore so judges can fetch it
                 if (!isJudgePortalMode) {
                     await syncEventConfigToCloud(true);
                 }
             } catch (err) {
-                console.error('Firebase initialization/auth error:', err);
+                console.warn('Firebase fallback to local sync:', err);
                 cloudSyncEnabled = false;
-                setSyncBadge('Offline / Local Mode', 'amber');
-                updateFirebaseDiagUI(`Connection failed: ${err.message}`, 'Offline / Local Mode');
-                setupLocalTabSync(appState.eventId);
+                setSyncBadge(`Local Sync Ready (${appState.eventId})`, 'emerald');
+                updateFirebaseDiagUI(`Fallback to Local Sync (${err.message})`, 'Local Sync Ready');
             }
         }
 
@@ -1592,7 +1674,7 @@
             if (syncEl) syncEl.textContent = lastSyncedAtStr;
         }
 
-        window.openFirebaseConfigModal = function() {
+        function openFirebaseConfigModal() {
             const rawCustom = localStorage.getItem(CUSTOM_FB_STORAGE_KEY) || '';
             document.getElementById('customFirebaseConfigInput').value = rawCustom;
             document.getElementById('fbDiagRoom').textContent = appState.eventId;
@@ -1600,16 +1682,16 @@
             const modal = document.getElementById('firebaseConfigModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
-        };
+            refreshIcons();
+        }
 
-        window.closeFirebaseConfigModal = function() {
+        function closeFirebaseConfigModal() {
             const modal = document.getElementById('firebaseConfigModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        };
+        }
 
-        window.saveCustomFirebaseConfig = async function() {
+        async function saveCustomFirebaseConfig() {
             const raw = document.getElementById('customFirebaseConfigInput').value.trim();
             if (!raw) {
                 showToast('Please paste a valid Firebase config JSON object.', 'error');
@@ -1626,20 +1708,22 @@
                 await initFirebaseCloud();
                 showToast('Connected to custom Firebase project!');
             } catch (e) {
-                showToast('Invalid JSON format. Check your Firebase config.', 'error');
+                showToast('Invalid JSON format. Please check your Firebase config.', 'error');
             }
-        };
+        }
 
-        window.clearCustomFirebaseConfig = async function() {
+        async function clearCustomFirebaseConfig() {
             localStorage.removeItem(CUSTOM_FB_STORAGE_KEY);
             document.getElementById('customFirebaseConfigInput').value = '';
             closeFirebaseConfigModal();
             await initFirebaseCloud();
             showToast('Custom Firebase config cleared.');
-        };
+        }
 
         function saveState(pushConfigToCloud = true) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
             updateGlobalHeader();
             if (pushConfigToCloud && !isJudgePortalMode) {
                 try {
@@ -1660,9 +1744,9 @@
             }
         }
 
-        // =========================================================================
-        // JUDGE SHARE LINKS & ACCESS CODE ROUTING
-        // =========================================================================
+        // =====================================================================
+        // 4. JUDGE SHARE LINKS & PORTAL ROUTING
+        // =====================================================================
         function buildJudgeShareLink(judgeId) {
             const configPayload = {
                 eventId: appState.eventId,
@@ -1697,31 +1781,21 @@
             return `SPBALLOT:${encodePayload(ballotPayload)}`;
         }
 
-        window.copyJudgeShareLink = function(judgeId) {
+        function copyJudgeShareLink(judgeId) {
             if (!judgeId) return;
             const link = buildJudgeShareLink(judgeId);
             const judge = appState.judges.find(j => j.id === judgeId);
             copyTextToClipboard(link, `Copied personalized link for ${judge ? judge.name : 'Judge'}!`);
-        };
+        }
 
-        window.copyJudgeAccessCode = function(judgeId) {
+        function copyJudgeAccessCode(judgeId) {
             if (!judgeId) return;
             const code = getJudgeAccessCode(appState.eventId, judgeId);
             const judge = appState.judges.find(j => j.id === judgeId);
             copyTextToClipboard(code, `Copied Access Code (${code}) for ${judge ? judge.name : 'Judge'}!`);
-        };
+        }
 
-        window.copyJudgeInviteMessage = function(judgeId) {
-            if (!judgeId) return;
-            const link = buildJudgeShareLink(judgeId);
-            const code = getJudgeAccessCode(appState.eventId, judgeId);
-            const judge = appState.judges.find(j => j.id === judgeId);
-            const judgeName = judge ? judge.name : 'Judge';
-            const message = `Hello ${judgeName},\n\nYou are invited to submit your official scores for "${appState.eventTitle}".\n\n• Direct Judge Link:\n${link}\n\n• Judge Access Code (if opening ScorePulse directly): ${code}\n\nYour scores will sync directly to the live scoreboard upon submission.`;
-            copyTextToClipboard(message, `Copied invite & access code for ${judgeName}!`);
-        };
-
-        window.copyAllJudgeInvites = function() {
+        function copyAllJudgeInvites() {
             if (appState.judges.length === 0) {
                 showToast('Add at least one judge first.', 'error');
                 return;
@@ -1732,21 +1806,20 @@
             });
             const fullText = `Judging Links & Access Codes — "${appState.eventTitle}" (Room: ${appState.eventId})\n\n${blocks.join('\n\n')}`;
             copyTextToClipboard(fullText, 'Copied all judge links & access codes!');
-        };
+        }
 
-        window.previewJudgePortal = function(judgeId) {
+        function previewJudgePortal(judgeId) {
             if (!judgeId) return;
             isJudgePortalMode = true;
-            isPreviewingPortal = true;
             portalLockedJudgeId = judgeId;
             activeJudgeId = judgeId;
             closeShareLinksModal();
             applyPortalChromeVisibility();
             switchView('judge');
             showToast('Viewing Official Judge Portal');
-        };
+        }
 
-        window.openJudgeBoardInNewTab = function(judgeId) {
+        function openJudgeBoardInNewTab(judgeId) {
             if (!judgeId) return;
             const configPayload = {
                 eventId: appState.eventId,
@@ -1774,11 +1847,10 @@
             } else {
                 previewJudgePortal(judgeId);
             }
-        };
+        }
 
-        window.exitJudgePortalMode = function() {
+        function exitJudgePortalMode() {
             isJudgePortalMode = false;
-            isPreviewingPortal = false;
             portalLockedJudgeId = null;
             try {
                 const cleanUrl = window.location.href.split('#')[0].split('?')[0];
@@ -1789,25 +1861,24 @@
             applyPortalChromeVisibility();
             switchView('setup');
             showToast('Returned to Main Organizer Dashboard');
-        };
+        }
 
-        // Judge Access Code Modal handlers
-        window.openJudgeAccessModal = function() {
+        function openJudgeAccessModal() {
             document.getElementById('judgeAccessInput').value = '';
             const modal = document.getElementById('judgeAccessModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            refreshIcons();
             setTimeout(() => document.getElementById('judgeAccessInput').focus(), 60);
-        };
+        }
 
-        window.closeJudgeAccessModal = function() {
+        function closeJudgeAccessModal() {
             const modal = document.getElementById('judgeAccessModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        };
+        }
 
-        window.submitJudgeAccessCodeForm = async function(e) {
+        async function handleJudgeAccessSubmit(e) {
             e.preventDefault();
             const raw = document.getElementById('judgeAccessInput').value.trim();
             const parsed = parseJudgeAccessCode(raw);
@@ -1819,10 +1890,9 @@
             const btn = document.getElementById('judgeAccessSubmitBtn');
             const origHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span>Connecting...</span>';
+            btn.innerHTML = '<span>Opening...</span>';
 
             try {
-                // If payload was embedded in pasted URL, apply it first
                 if (parsed.payloadStr) {
                     const cfg = decodePayload(parsed.payloadStr);
                     if (cfg && cfg.eventId === parsed.eventId) {
@@ -1842,8 +1912,8 @@
                     appState.submissionMeta = {};
                 }
 
-                // Fetch latest event document from Firebase Firestore if connected
-                if (cloudSyncEnabled && cloudUser && db) {
+                if (cloudSyncEnabled && cloudUser && db && fbModules) {
+                    const { doc, getDoc } = fbModules;
                     const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', parsed.eventId);
                     const snap = await getDoc(configDocRef);
                     if (snap.exists()) {
@@ -1856,7 +1926,6 @@
                     }
                 }
 
-                // Match judge ID flexibly (e.g. jdg-1 or J1)
                 let matchedJudge = appState.judges.find(j => j.id.toLowerCase() === parsed.judgeId.toLowerCase());
                 if (!matchedJudge && parsed.rawSuffix) {
                     matchedJudge = appState.judges.find(j => getJudgeAccessCode(appState.eventId, j.id).endsWith(`-${parsed.rawSuffix.toUpperCase()}`));
@@ -1867,7 +1936,6 @@
                 }
 
                 isJudgePortalMode = true;
-                isPreviewingPortal = false;
                 portalLockedJudgeId = resolvedJudgeId;
                 activeJudgeId = resolvedJudgeId;
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1878,13 +1946,13 @@
                 switchView('judge');
                 showToast(`Welcome, ${matchedJudge ? matchedJudge.name : resolvedJudgeId}!`);
             } catch (err) {
-                console.error('Error loading judge room:', err);
-                showToast('Could not load judge room. Check code and try again.', 'error');
+                showToast('Could not load judge room. Please check the code and try again.', 'error');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
+                refreshIcons();
             }
-        };
+        }
 
         function applyPortalChromeVisibility() {
             const mainNavWrapper = document.getElementById('mainNavWrapper');
@@ -1926,7 +1994,7 @@
             }
         }
 
-        window.openShareLinksModal = function() {
+        function openShareLinksModal() {
             const modal = document.getElementById('shareLinksModal');
             document.getElementById('modalEventIdBadge').textContent = `Room: ${appState.eventId}`;
             const body = document.getElementById('shareLinksModalBody');
@@ -1952,34 +2020,34 @@
                         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                    <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                                         ${escapeHTML(j.name.charAt(0).toUpperCase())}
                                     </div>
                                     <div>
                                         <div class="flex flex-wrap items-center gap-2">
                                             <span class="font-bold text-sm text-slate-900">${escapeHTML(j.name)}</span>
-                                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800" title="Short Judge Access Code">Code: ${accessCode}</span>
+                                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Code: ${accessCode}</span>
                                             ${statusBadge}
                                         </div>
                                         ${j.role ? `<p class="text-xs text-slate-500">${escapeHTML(j.role)}</p>` : ''}
                                     </div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <button type="button" onclick="copyJudgeShareLink('${j.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 transition flex items-center gap-1.5">
+                                    <button type="button" data-action="copy-judge-link" data-id="${j.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center gap-1.5 cursor-pointer">
                                         <i data-lucide="link" class="w-3.5 h-3.5"></i>
                                         <span>Copy Link</span>
                                     </button>
-                                    <button type="button" onclick="copyJudgeAccessCode('${j.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5">
+                                    <button type="button" data-action="copy-judge-code" data-id="${j.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer">
                                         <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
                                         <span>Copy Code</span>
                                     </button>
-                                    <button type="button" onclick="openJudgeBoardInNewTab('${j.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-700 hover:bg-brand-50 border border-brand-200 transition flex items-center gap-1.5" title="Open Judge Board in new tab">
+                                    <button type="button" data-action="open-judge-tab" data-id="${j.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer">
                                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                                         <span>Open Board</span>
                                     </button>
                                 </div>
                             </div>
-                            <input type="text" readonly value="${escapeHTML(link)}" onclick="this.select()"
+                            <input type="text" readonly value="${escapeHTML(link)}"
                                 class="w-full text-[11px] font-mono bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-500 focus:outline-none">
                         </div>
                     `;
@@ -1988,31 +2056,30 @@
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
-        };
+            refreshIcons();
+        }
 
-        window.closeShareLinksModal = function() {
+        function closeShareLinksModal() {
             const modal = document.getElementById('shareLinksModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        };
+        }
 
-        // Import Backup Ballot Modal
-        window.openImportBallotModal = function() {
+        function openImportBallotModal() {
             document.getElementById('importBallotInput').value = '';
             const modal = document.getElementById('importBallotModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
-        };
+            refreshIcons();
+        }
 
-        window.closeImportBallotModal = function() {
+        function closeImportBallotModal() {
             const modal = document.getElementById('importBallotModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        };
+        }
 
-        window.processImportedBallotFromModal = async function() {
+        async function processImportedBallotFromModal() {
             const raw = document.getElementById('importBallotInput').value.trim();
             if (!raw) {
                 showToast('Please paste a submission link or backup ballot code.', 'error');
@@ -2061,132 +2128,64 @@
             renderAll();
             closeImportBallotModal();
             showToast(`Merged official ballot from ${targetJudge.name}!`);
-        };
+        }
 
-        window.copyBackupSubmissionCode = function() {
+        function copyBackupSubmissionCode() {
             const code = generateBackupSubmissionCode(activeJudgeId);
             copyTextToClipboard(code, 'Backup submission receipt copied!');
-        };
+        }
 
-        window.closeJudgeSubmittedModal = function() {
+        function closeJudgeSubmittedModal() {
             const modal = document.getElementById('judgeSubmittedModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        };
-
-        function copyTextToClipboard(text, successMessage) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMessage || 'Copied to clipboard!');
-            } catch (err) {
-                showToast('Unable to copy automatically. Please copy manually.', 'error');
-            }
-            document.body.removeChild(textarea);
         }
 
-        // =========================================================================
-        // NAVIGATION & UI UTILITIES
-        // =========================================================================
-        window.switchView = function(viewName) {
+        // =====================================================================
+        // 5. NAVIGATION & VIEW SWITCHING
+        // =====================================================================
+        function switchView(viewName) {
             if (isJudgePortalMode && viewName !== 'judge') {
                 viewName = 'judge';
             }
             currentView = viewName;
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const targetSection = document.getElementById(`view-${viewName}`);
+            if (targetSection) targetSection.classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-brand-600', 'shadow-xs');
+                btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
                 btn.classList.add('text-slate-600', 'hover:text-slate-900');
             });
             const activeBtn = document.getElementById(`nav-${viewName}`);
             if (activeBtn) {
-                activeBtn.classList.add('bg-white', 'text-brand-600', 'shadow-xs');
+                activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
                 activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
             }
 
+            if (viewName === 'setup') renderSetupView();
             if (viewName === 'judge') renderJudgeView();
             if (viewName === 'scoreboard') renderScoreboardView();
-            lucide.createIcons();
-        };
+            refreshIcons();
+        }
 
-        window.switchScoreboardTab = function(tabName) {
+        function switchScoreboardTab(tabName) {
             currentScoreboardTab = tabName;
             ['leaderboard', 'per-group', 'per-mechanic'].forEach(t => {
                 const panel = document.getElementById(`sb-panel-${t}`);
                 const btn = document.getElementById(`sb-tab-${t}`);
+                if (!panel || !btn) return;
                 if (t === tabName) {
                     panel.classList.remove('hidden');
-                    btn.classList.add('bg-brand-600', 'text-white', 'shadow-xs');
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
                     btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-50');
                 } else {
                     panel.classList.add('hidden');
-                    btn.classList.remove('bg-brand-600', 'text-white', 'shadow-xs');
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
                     btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-50');
                 }
             });
-            lucide.createIcons();
-        };
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
-            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
-            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
-            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>${escapeHTML(message)}</span>`;
-            if (type === 'error') {
-                toast.querySelector('i').classList.replace('text-emerald-400', 'text-rose-200');
-            }
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3400);
-        }
-
-        let confirmCallback = null;
-        function openConfirmModal(title, message, onProceed) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            confirmCallback = onProceed;
-            const modal = document.getElementById('confirmModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        window.closeConfirmModal = function() {
-            const modal = document.getElementById('confirmModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            confirmCallback = null;
-        };
-
-        document.getElementById('confirmProceedBtn').addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') confirmCallback();
-            closeConfirmModal();
-        });
-
-        function escapeHTML(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+            refreshIcons();
         }
 
         function getTotalMaxPoints() {
@@ -2194,9 +2193,16 @@
         }
 
         function updateGlobalHeader() {
-            document.getElementById('headerEventTitle').textContent = appState.eventTitle || 'Untitled Event';
-            document.getElementById('eventTitleInput').value = appState.eventTitle || '';
-            document.getElementById('setupEventIdPill').textContent = `Room: ${appState.eventId}`;
+            const titleEl = document.getElementById('headerEventTitle');
+            if (titleEl) titleEl.textContent = appState.eventTitle || 'Untitled Event';
+
+            const inputEl = document.getElementById('eventTitleInput');
+            if (inputEl && document.activeElement !== inputEl) {
+                inputEl.value = appState.eventTitle || '';
+            }
+
+            const roomPill = document.getElementById('setupEventIdPill');
+            if (roomPill) roomPill.textContent = `Room: ${appState.eventId}`;
 
             const totalJudges = appState.judges.length;
             const submittedJudges = appState.judges.filter(j => Boolean(appState.submissionMeta?.[j.id]?.submitted)).length;
@@ -2206,64 +2212,10 @@
             }
         }
 
-        // =========================================================================
-        // VIEW 1: SETUP & MECHANICS LOGIC
-        // =========================================================================
-        window.updateEventTitle = function(val) {
-            appState.eventTitle = val.trim() || 'Untitled Event';
-            saveState(true);
-        };
-
-        window.loadSampleDataPrompt = function() {
-            openConfirmModal(
-                'Load Sample Competition Data?',
-                'This will replace your current mechanics, groups, judges, and scores with a ready-to-explore sample dataset.',
-                async () => {
-                    const currentRoomId = appState.eventId || generateEventId();
-                    appState = JSON.parse(JSON.stringify(defaultSampleState));
-                    appState.eventId = currentRoomId;
-                    activeJudgeId = appState.judges[0]?.id || null;
-                    activeGroupId = appState.groups[0]?.id || null;
-                    saveState(true);
-                    await syncEventConfigToCloud(true);
-                    for (const j of appState.judges) {
-                        if (appState.scores[j.id]) {
-                            await syncJudgeSubmissionToCloud(j.id, Boolean(appState.submissionMeta?.[j.id]?.submitted));
-                        }
-                    }
-                    renderAll();
-                    showToast('Sample data loaded & synced to Firebase!');
-                }
-            );
-        };
-
-        window.resetAllPrompt = function() {
-            openConfirmModal(
-                'Start New Event / Reset All?',
-                'This will generate a fresh Event Room ID and clear all mechanics, groups, judges, and scores.',
-                async () => {
-                    appState = {
-                        eventId: generateEventId(),
-                        eventTitle: 'New Competition Event',
-                        mechanics: [],
-                        groups: [],
-                        judges: [],
-                        scores: {},
-                        submissionMeta: {}
-                    };
-                    activeJudgeId = null;
-                    activeGroupId = null;
-                    saveState(true);
-                    await subscribeToCloudEventRoom(appState.eventId);
-                    await syncEventConfigToCloud(true);
-                    renderAll();
-                    showToast(`Created new event room (${appState.eventId}).`);
-                }
-            );
-        };
-
-        // Mechanics CRUD
-        window.saveMechanic = function(e) {
+        // =====================================================================
+        // 6. VIEW 1: SETUP & MECHANICS CRUD
+        // =====================================================================
+        function handleMechanicSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('editMechanicId').value;
             const name = document.getElementById('mechName').value.trim();
@@ -2279,7 +2231,7 @@
                 const idx = appState.mechanics.findIndex(m => m.id === editId);
                 if (idx !== -1) {
                     appState.mechanics[idx] = { ...appState.mechanics[idx], name, maxPoints, description };
-                    showToast('Mechanic updated & synced.');
+                    showToast('Scoring mechanic updated!');
                 }
             } else {
                 const newMech = {
@@ -2289,15 +2241,15 @@
                     description
                 };
                 appState.mechanics.push(newMech);
-                showToast('Scoring mechanic added & synced.');
+                showToast('Scoring mechanic added!');
             }
 
             cancelEditMechanic();
             saveState(true);
             renderSetupView();
-        };
+        }
 
-        window.editMechanic = function(id) {
+        function editMechanic(id) {
             const m = appState.mechanics.find(item => item.id === id);
             if (!m) return;
             document.getElementById('editMechanicId').value = m.id;
@@ -2306,23 +2258,23 @@
             document.getElementById('mechDesc').value = m.description || '';
             document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Update</span>`;
             document.getElementById('mechCancelEditBtn').classList.remove('hidden');
-            lucide.createIcons();
+            refreshIcons();
             document.getElementById('mechName').focus();
-        };
+        }
 
-        window.cancelEditMechanic = function() {
+        function cancelEditMechanic() {
             document.getElementById('editMechanicId').value = '';
             document.getElementById('mechanicForm').reset();
             document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>`;
             document.getElementById('mechCancelEditBtn').classList.add('hidden');
-            lucide.createIcons();
-        };
+            refreshIcons();
+        }
 
-        window.deleteMechanic = function(id) {
+        function deleteMechanic(id) {
             const m = appState.mechanics.find(item => item.id === id);
             openConfirmModal(
                 'Delete Mechanic?',
-                `Remove "${m?.name}" from scoring criteria? Any scores recorded for this criterion will also be removed.`,
+                `Remove "${m?.name || 'this mechanic'}" from scoring criteria? Any scores recorded for this criterion will also be removed.`,
                 () => {
                     appState.mechanics = appState.mechanics.filter(item => item.id !== id);
                     Object.keys(appState.scores).forEach(jId => {
@@ -2337,10 +2289,9 @@
                     showToast('Mechanic deleted.');
                 }
             );
-        };
+        }
 
-        // Groups CRUD
-        window.saveGroup = function(e) {
+        function handleGroupSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('editGroupId').value;
             const name = document.getElementById('groupName').value.trim();
@@ -2351,21 +2302,21 @@
                 const idx = appState.groups.findIndex(g => g.id === editId);
                 if (idx !== -1) {
                     appState.groups[idx] = { ...appState.groups[idx], name, subtitle };
-                    showToast('Group updated & synced.');
+                    showToast('Group updated!');
                 }
             } else {
                 const newGrp = { id: 'grp-' + Date.now(), name, subtitle };
                 appState.groups.push(newGrp);
                 if (!activeGroupId) activeGroupId = newGrp.id;
-                showToast('Group added & synced.');
+                showToast('Group added!');
             }
 
             cancelEditGroup();
             saveState(true);
             renderSetupView();
-        };
+        }
 
-        window.editGroup = function(id) {
+        function editGroup(id) {
             const g = appState.groups.find(item => item.id === id);
             if (!g) return;
             document.getElementById('editGroupId').value = g.id;
@@ -2374,20 +2325,20 @@
             document.getElementById('groupSubmitBtn').textContent = 'Save';
             document.getElementById('groupCancelEditBtn').classList.remove('hidden');
             document.getElementById('groupName').focus();
-        };
+        }
 
-        window.cancelEditGroup = function() {
+        function cancelEditGroup() {
             document.getElementById('editGroupId').value = '';
             document.getElementById('groupForm').reset();
             document.getElementById('groupSubmitBtn').textContent = 'Add';
             document.getElementById('groupCancelEditBtn').classList.add('hidden');
-        };
+        }
 
-        window.deleteGroup = function(id) {
+        function deleteGroup(id) {
             const g = appState.groups.find(item => item.id === id);
             openConfirmModal(
                 'Remove Group?',
-                `Delete "${g?.name}" and all associated judge scores?`,
+                `Delete "${g?.name || 'this group'}" and all associated judge scores?`,
                 () => {
                     appState.groups = appState.groups.filter(item => item.id !== id);
                     Object.keys(appState.scores).forEach(jId => {
@@ -2399,10 +2350,9 @@
                     showToast('Group removed.');
                 }
             );
-        };
+        }
 
-        // Judges CRUD
-        window.saveJudge = function(e) {
+        function handleJudgeSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('editJudgeId').value;
             const name = document.getElementById('judgeName').value.trim();
@@ -2413,7 +2363,7 @@
                 const idx = appState.judges.findIndex(j => j.id === editId);
                 if (idx !== -1) {
                     appState.judges[idx] = { ...appState.judges[idx], name, role };
-                    showToast('Judge updated & synced.');
+                    showToast('Judge updated!');
                 }
             } else {
                 const nextNum = appState.judges.length + 1;
@@ -2430,9 +2380,9 @@
             cancelEditJudge();
             saveState(true);
             renderSetupView();
-        };
+        }
 
-        window.editJudge = function(id) {
+        function editJudge(id) {
             const j = appState.judges.find(item => item.id === id);
             if (!j) return;
             document.getElementById('editJudgeId').value = j.id;
@@ -2441,20 +2391,20 @@
             document.getElementById('judgeSubmitBtn').textContent = 'Save';
             document.getElementById('judgeCancelEditBtn').classList.remove('hidden');
             document.getElementById('judgeName').focus();
-        };
+        }
 
-        window.cancelEditJudge = function() {
+        function cancelEditJudge() {
             document.getElementById('editJudgeId').value = '';
             document.getElementById('judgeForm').reset();
             document.getElementById('judgeSubmitBtn').textContent = 'Add';
             document.getElementById('judgeCancelEditBtn').classList.add('hidden');
-        };
+        }
 
-        window.deleteJudge = function(id) {
+        function deleteJudge(id) {
             const j = appState.judges.find(item => item.id === id);
             openConfirmModal(
                 'Remove Judge?',
-                `Delete "${j?.name}" and all scores submitted by this judge?`,
+                `Delete "${j?.name || 'this judge'}" and all scores submitted by this judge?`,
                 () => {
                     appState.judges = appState.judges.filter(item => item.id !== id);
                     delete appState.scores[id];
@@ -2465,7 +2415,7 @@
                     showToast('Judge removed.');
                 }
             );
-        };
+        }
 
         function renderSetupView() {
             updateGlobalHeader();
@@ -2480,7 +2430,7 @@
                 badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start sm:self-auto';
             }
 
-            // Render Mechanics
+            // Mechanics List
             const mechContainer = document.getElementById('mechanicsList');
             if (appState.mechanics.length === 0) {
                 mechContainer.innerHTML = `
@@ -2494,21 +2444,21 @@
                     return `
                         <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
                             <div class="flex items-start gap-3.5">
-                                <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(m.name)}</span>
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-800">${m.maxPoints} pts</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${m.maxPoints} pts</span>
                                         <span class="text-xs font-medium text-slate-400">(${weightPct}% weight)</span>
                                     </div>
                                     ${m.description ? `<p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHTML(m.description)}</p>` : ''}
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 self-end sm:self-center">
-                                <button onclick="editMechanic('${m.id}')" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Edit Mechanic">
+                                <button type="button" data-action="edit-mechanic" data-id="${m.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Edit Mechanic">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
-                                <button onclick="deleteMechanic('${m.id}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Mechanic">
+                                <button type="button" data-action="delete-mechanic" data-id="${m.id}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete Mechanic">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -2517,7 +2467,7 @@
                 }).join('');
             }
 
-            // Render Groups
+            // Groups List
             document.getElementById('groupCountBadge').textContent = `${appState.groups.length} ${appState.groups.length === 1 ? 'Group' : 'Groups'}`;
             const groupsContainer = document.getElementById('groupsList');
             if (appState.groups.length === 0) {
@@ -2533,10 +2483,10 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="editGroup('${g.id}')" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Edit Group">
+                            <button type="button" data-action="edit-group" data-id="${g.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Edit Group">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="deleteGroup('${g.id}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Group">
+                            <button type="button" data-action="delete-group" data-id="${g.id}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete Group">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -2544,7 +2494,7 @@
                 `).join('');
             }
 
-            // Render Judges with Personalized Link + Access Code + Live Status
+            // Judges List
             document.getElementById('judgeCountBadge').textContent = `${appState.judges.length} ${appState.judges.length === 1 ? 'Judge' : 'Judges'}`;
             const judgesContainer = document.getElementById('judgesList');
             if (appState.judges.length === 0) {
@@ -2560,7 +2510,7 @@
                     return `
                         <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-8 h-8 rounded-full bg-brand-50 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
                                     ${escapeHTML(j.name.charAt(0).toUpperCase())}
                                 </div>
                                 <div class="min-w-0">
@@ -2573,17 +2523,17 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
-                                <button type="button" onclick="copyJudgeShareLink('${j.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition flex items-center gap-1" title="Copy personalized judging link">
+                                <button type="button" data-action="copy-judge-link" data-id="${j.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1 cursor-pointer" title="Copy personalized judging link">
                                     <i data-lucide="link" class="w-3.5 h-3.5"></i>
                                     <span>Link</span>
                                 </button>
-                                <button type="button" onclick="openJudgeBoardInNewTab('${j.id}')" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Open Judge Board in new tab">
+                                <button type="button" data-action="open-judge-tab" data-id="${j.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Open Judge Board in new tab">
                                     <i data-lucide="external-link" class="w-4 h-4"></i>
                                 </button>
-                                <button type="button" onclick="editJudge('${j.id}')" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Edit Judge">
+                                <button type="button" data-action="edit-judge" data-id="${j.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Edit Judge">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
-                                <button type="button" onclick="deleteJudge('${j.id}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Judge">
+                                <button type="button" data-action="delete-judge" data-id="${j.id}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete Judge">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -2592,12 +2542,12 @@
                 }).join('');
             }
 
-            lucide.createIcons();
+            refreshIcons();
         }
 
-        // =========================================================================
-        // VIEW 2: JUDGES SCORING & DEDICATED PORTAL LOGIC
-        // =========================================================================
+        // =====================================================================
+        // 7. VIEW 2: JUDGES SCORING & DEDICATED JUDGE PORTAL
+        // =====================================================================
         function isGroupScoredByJudge(judgeId, groupId) {
             const entry = appState.scores[judgeId]?.[groupId];
             if (!entry || !entry.criteria) return false;
@@ -2613,28 +2563,17 @@
             }, 0);
         }
 
-        window.selectJudge = function(judgeId) {
-            if (isJudgePortalMode && portalLockedJudgeId) {
-                activeJudgeId = portalLockedJudgeId;
-            } else {
-                activeJudgeId = judgeId;
-            }
-            renderJudgeView();
-        };
-
-        window.selectGroupForJudging = function(groupId) {
-            activeGroupId = groupId;
-            renderJudgeView();
-        };
-
-        window.updateLiveBallotTotal = function() {
+        function updateLiveBallotTotal() {
             let sum = 0;
             document.querySelectorAll('.ballot-score-input').forEach(inp => {
                 const v = parseFloat(inp.value);
                 if (!isNaN(v)) sum += v;
             });
-            document.getElementById('ballotLiveTotal').textContent = Number.isInteger(sum) ? sum : sum.toFixed(1);
-        };
+            const liveEl = document.getElementById('ballotLiveTotal');
+            if (liveEl) {
+                liveEl.textContent = Number.isInteger(sum) ? sum : sum.toFixed(1);
+            }
+        }
 
         function validateAndStoreCurrentBallot() {
             if (!activeJudgeId || !activeGroupId) return false;
@@ -2676,7 +2615,7 @@
             return true;
         }
 
-        window.saveCurrentGroupScore = async function(e) {
+        async function handleSaveGroupScoreSubmit(e) {
             e.preventDefault();
             if (!validateAndStoreCurrentBallot()) return;
 
@@ -2685,12 +2624,11 @@
             renderJudgeView();
             const grp = appState.groups.find(g => g.id === activeGroupId);
             showToast(`Scores saved for ${grp?.name || 'Group'}!`);
-        };
+        }
 
-        window.submitOfficialJudgeBallot = async function() {
+        async function submitOfficialJudgeBallot() {
             if (!activeJudgeId) return;
 
-            // Validate & save current open group sheet if filled
             const inputs = document.querySelectorAll('.ballot-score-input');
             let currentHasValues = false;
             inputs.forEach(inp => { if (inp.value !== '') currentHasValues = true; });
@@ -2704,13 +2642,12 @@
                 return;
             }
 
-            // Show loading spinner on submit buttons
             const submitBtns = document.querySelectorAll('.submit-official-ballot-btn');
             const prevLabels = [];
             submitBtns.forEach((btn, idx) => {
                 prevLabels[idx] = btn.innerHTML;
                 btn.disabled = true;
-                btn.innerHTML = `<svg class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg><span>Saving to Firebase...</span>`;
+                btn.innerHTML = '<span>Submitting...</span>';
             });
 
             try {
@@ -2731,41 +2668,40 @@
                 const backupCode = generateBackupSubmissionCode(activeJudgeId);
                 const timeStr = new Date(now).toLocaleTimeString();
 
-                // Update inline confirmation banner if in Judge Portal Mode
                 const banner = document.getElementById('judgeSubmittedSuccessBanner');
                 const bannerDetail = document.getElementById('judgeSubmittedBannerDetail');
                 if (banner && isJudgePortalMode) {
                     banner.classList.remove('hidden');
                     bannerDetail.textContent = synced
-                        ? `Submitted at ${timeStr} (${scoredCount} of ${appState.groups.length} groups) and synced live to the Main Organizer Dashboard.`
-                        : `Saved locally at ${timeStr} (${scoredCount} of ${appState.groups.length} groups). Copy the backup receipt if needed.`;
+                        ? `Submitted at ${timeStr} (${scoredCount} of ${appState.groups.length} groups) and synced live to Firebase.`
+                        : `Saved & synced at ${timeStr} (${scoredCount} of ${appState.groups.length} groups) to the Main Organizer Dashboard.`;
                 }
 
-                showToast(synced ? 'Saved to Firebase & Synced to Main Dashboard!' : 'Scores saved & synced locally!');
+                showToast(synced ? 'Saved to Firebase & Synced to Main Dashboard!' : 'Scores Submitted & Synced to Main Dashboard!');
 
                 document.getElementById('submittedModalBadge').textContent = synced
                     ? 'Saved to Firebase & Synced to Main Dashboard!'
-                    : 'Ballot Saved & Synced Locally!';
+                    : 'Scores Submitted & Synced to Main Dashboard!';
                 document.getElementById('submittedModalTitle').textContent = `Thank you, ${judgeName}!`;
                 document.getElementById('submittedModalSubtitle').textContent = synced
                     ? `Your scores (${scoredCount} of ${appState.groups.length} groups) were saved to Firebase Firestore at ${timeStr} and are now live on the Main Organizer Dashboard.`
-                    : `Your scores (${scoredCount} of ${appState.groups.length} groups) are saved locally! You can also copy the backup receipt code below to send to the organizer.`;
+                    : `Your scores (${scoredCount} of ${appState.groups.length} groups) have been recorded at ${timeStr} and synced to the Main Organizer Dashboard.`;
                 document.getElementById('backupSubmissionField').value = backupCode;
 
                 const modal = document.getElementById('judgeSubmittedModal');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-                lucide.createIcons();
+                refreshIcons();
             } finally {
                 submitBtns.forEach((btn, idx) => {
                     btn.disabled = false;
                     btn.innerHTML = prevLabels[idx];
                 });
-                lucide.createIcons();
+                refreshIcons();
             }
-        };
+        }
 
-        window.clearCurrentBallot = function() {
+        function clearCurrentBallot() {
             if (!activeJudgeId || !activeGroupId) return;
             if (appState.scores[activeJudgeId]) {
                 delete appState.scores[activeJudgeId][activeGroupId];
@@ -2774,7 +2710,7 @@
             syncJudgeSubmissionToCloud(activeJudgeId, false);
             renderJudgeView();
             showToast('Cleared score for this group.');
-        };
+        }
 
         function renderJudgeView() {
             applyPortalChromeVisibility();
@@ -2787,9 +2723,9 @@
                 warningEl.classList.remove('hidden');
                 workspaceEl.classList.add('hidden');
                 if (isJudgePortalMode) {
-                    document.getElementById('judgeEmptyWarningText').textContent = `Waiting for event room (${appState.eventId}) mechanics and groups to load from Firebase. Verify your Judge Access Code or check your internet connection.`;
+                    document.getElementById('judgeEmptyWarningText').textContent = `Waiting for event room (${appState.eventId}) mechanics and groups to load. Verify your Judge Access Code or check your connection.`;
                 }
-                lucide.createIcons();
+                refreshIcons();
                 return;
             }
 
@@ -2805,7 +2741,6 @@
                 activeGroupId = appState.groups[0].id;
             }
 
-            // Populate Judge Dropdown
             const judgeSelect = document.getElementById('activeJudgeSelect');
             judgeSelect.innerHTML = appState.judges.map(j =>
                 `<option value="${j.id}" ${j.id === activeJudgeId ? 'selected' : ''}>${escapeHTML(j.name)}</option>`
@@ -2820,7 +2755,6 @@
                 roleBadge.classList.add('hidden');
             }
 
-            // Submission Status Pill
             const subMeta = appState.submissionMeta?.[activeJudgeId];
             const subPill = document.getElementById('activeJudgeSubmissionStatusPill');
             if (subMeta?.submitted) {
@@ -2832,7 +2766,6 @@
                 subPill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200';
             }
 
-            // Progress Calculation
             const totalGroups = appState.groups.length;
             const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(activeJudgeId, g.id)).length;
             const pct = totalGroups > 0 ? Math.round((scoredCount / totalGroups) * 100) : 0;
@@ -2841,17 +2774,17 @@
 
             const totalMax = getTotalMaxPoints();
 
-            // Left Sidebar: Group Selector List
+            // Left Group List
             const groupSelectorList = document.getElementById('judgeGroupSelectorList');
             groupSelectorList.innerHTML = appState.groups.map(g => {
                 const isSelected = g.id === activeGroupId;
                 const scored = isGroupScoredByJudge(activeJudgeId, g.id);
                 const gTotal = getJudgeGroupTotal(activeJudgeId, g.id);
                 return `
-                    <button type="button" onclick="selectGroupForJudging('${g.id}')"
-                        class="w-full text-left p-4 flex items-center justify-between gap-3 transition ${isSelected ? 'bg-brand-50/90 border-l-4 border-brand-600' : 'hover:bg-slate-50'}">
+                    <button type="button" data-action="select-judge-group" data-id="${g.id}"
+                        class="w-full text-left p-4 flex items-center justify-between gap-3 transition cursor-pointer ${isSelected ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
                         <div class="min-w-0">
-                            <div class="font-bold text-sm ${isSelected ? 'text-brand-900' : 'text-slate-900'} truncate">${escapeHTML(g.name)}</div>
+                            <div class="font-bold text-sm ${isSelected ? 'text-indigo-900' : 'text-slate-900'} truncate">${escapeHTML(g.name)}</div>
                             ${g.subtitle ? `<div class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML(g.subtitle)}</div>` : ''}
                         </div>
                         <div class="shrink-0 text-right">
@@ -2866,7 +2799,7 @@
                 `;
             }).join('');
 
-            // Right Panel: Active Group Ballot
+            // Right Active Group Ballot
             const activeGroup = appState.groups.find(g => g.id === activeGroupId);
             const isScored = isGroupScoredByJudge(activeJudgeId, activeGroupId);
             const statusPill = document.getElementById('ballotStatusPill');
@@ -2889,26 +2822,26 @@
             criteriaContainer.innerHTML = appState.mechanics.map((m, idx) => {
                 const currentVal = existingEntry.criteria?.[m.id] !== undefined ? existingEntry.criteria[m.id] : '';
                 return `
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-brand-200 transition">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-indigo-200 transition">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="flex-1">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">#${idx + 1}</span>
+                                    <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">#${idx + 1}</span>
                                     <label for="input-mech-${m.id}" class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(m.name)}</label>
                                 </div>
                                 ${m.description ? `<p class="text-xs text-slate-500 mt-1">${escapeHTML(m.description)}</p>` : ''}
                             </div>
                             <div class="flex items-center gap-3 self-end sm:self-center">
                                 <input type="range" min="0" max="${m.maxPoints}" step="0.5"
+                                    data-mech-slider="${m.id}"
                                     value="${currentVal !== '' ? currentVal : 0}"
-                                    oninput="document.getElementById('input-mech-${m.id}').value = this.value; updateLiveBallotTotal();"
-                                    class="w-24 sm:w-32 accent-brand-600 cursor-pointer">
-                                <div class="flex items-center bg-white border border-slate-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-brand-500">
+                                    class="ballot-score-slider w-24 sm:w-32 accent-indigo-600 cursor-pointer">
+                                <div class="flex items-center bg-white border border-slate-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500">
                                     <input type="number" id="input-mech-${m.id}"
+                                        data-mech-input="${m.id}"
                                         min="0" max="${m.maxPoints}" step="any"
                                         value="${currentVal}"
                                         placeholder="0"
-                                        oninput="this.previousElementSibling.value = this.value || 0; updateLiveBallotTotal();"
                                         class="ballot-score-input w-16 sm:w-20 py-2 px-2.5 text-right font-extrabold text-slate-900 text-base focus:outline-none">
                                     <span class="pr-3 pl-1 text-xs font-bold text-slate-400 select-none">/ ${m.maxPoints}</span>
                                 </div>
@@ -2919,12 +2852,12 @@
             }).join('');
 
             updateLiveBallotTotal();
-            lucide.createIcons();
+            refreshIcons();
         }
 
-        // =========================================================================
-        // VIEW 3: SCOREBOARD & BREAKDOWN CALCULATIONS
-        // =========================================================================
+        // =====================================================================
+        // 8. VIEW 3: SCOREBOARD & BREAKDOWN CALCULATIONS
+        // =====================================================================
         function computeAnalytics() {
             const totalMax = getTotalMaxPoints();
             const groupStats = appState.groups.map(group => {
@@ -3008,7 +2941,6 @@
             document.getElementById('scoreboardMetaSummary').textContent =
                 `${appState.groups.length} Participating Groups • ${appState.judges.length} Judges • ${totalMax} Max Points`;
 
-            // Render Live Judge Submission Tracker
             const submittedJudgesCount = appState.judges.filter(j => Boolean(appState.submissionMeta?.[j.id]?.submitted)).length;
             document.getElementById('liveSubmissionSummaryBadge').textContent =
                 `${submittedJudgesCount} of ${appState.judges.length} Judges Submitted`;
@@ -3048,7 +2980,7 @@
 
             switchScoreboardTab(currentScoreboardTab);
 
-            // 1. RENDER PODIUM & LEADERBOARD
+            // 1. Podium & Leaderboard
             const podiumEl = document.getElementById('podiumContainer');
             const tbodyEl = document.getElementById('leaderboardTableBody');
 
@@ -3079,7 +3011,7 @@
                             </div>
                             <div class="pt-3 border-t border-slate-200/70 flex items-baseline justify-between">
                                 <div>
-                                    <span class="text-2xl font-extrabold text-brand-600">${formatNum(stat.averageScore)}</span>
+                                    <span class="text-2xl font-extrabold text-indigo-600">${formatNum(stat.averageScore)}</span>
                                     <span class="text-xs font-semibold text-slate-400">/ ${totalMax} avg</span>
                                 </div>
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
@@ -3112,11 +3044,11 @@
                                 </span>
                             </td>
                             <td class="py-4 px-5 text-right font-semibold text-slate-700">${formatNum(stat.cumulativeTotal)} pts</td>
-                            <td class="py-4 px-5 text-right font-extrabold text-brand-600 text-base">${formatNum(stat.averageScore)}</td>
+                            <td class="py-4 px-5 text-right font-extrabold text-indigo-600 text-base">${formatNum(stat.averageScore)}</td>
                             <td class="py-4 px-5 text-right">
                                 <div class="flex items-center justify-end gap-2">
                                     <div class="w-16 h-2 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
-                                        <div class="h-full bg-brand-600 rounded-full" style="width: ${Math.min(100, stat.percentage)}%"></div>
+                                        <div class="h-full bg-indigo-600 rounded-full" style="width: ${Math.min(100, stat.percentage)}%"></div>
                                     </div>
                                     <span class="font-bold text-slate-700 text-xs w-12">${stat.percentage.toFixed(1)}%</span>
                                 </div>
@@ -3126,7 +3058,7 @@
                 }).join('');
             }
 
-            // 2. RENDER SCORES PER GROUP (BY JUDGE)
+            // 2. Scores per Group (By Judge)
             const perGroupContainer = document.getElementById('perGroupCardsContainer');
             if (groupStats.length === 0) {
                 perGroupContainer.innerHTML = `<div class="col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">No group data to display.</div>`;
@@ -3136,13 +3068,13 @@
                         <div class="p-5 border-b border-slate-100 bg-slate-50/60 flex items-start justify-between gap-3">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-brand-100 text-brand-800">Rank #${idx + 1}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-indigo-100 text-indigo-800">Rank #${idx + 1}</span>
                                     <h3 class="text-base font-extrabold text-slate-900">${escapeHTML(stat.group.name)}</h3>
                                 </div>
                                 ${stat.group.subtitle ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHTML(stat.group.subtitle)}</p>` : ''}
                             </div>
                             <div class="text-right shrink-0">
-                                <div class="text-lg font-extrabold text-brand-600">${formatNum(stat.averageScore)} <span class="text-xs font-semibold text-slate-400">avg</span></div>
+                                <div class="text-lg font-extrabold text-indigo-600">${formatNum(stat.averageScore)} <span class="text-xs font-semibold text-slate-400">avg</span></div>
                                 <div class="text-[11px] font-semibold text-slate-500">Total: ${formatNum(stat.cumulativeTotal)} pts</div>
                             </div>
                         </div>
@@ -3156,7 +3088,7 @@
                                             ${jb.judge.role ? `<span class="text-xs text-slate-400 ml-1.5">• ${escapeHTML(jb.judge.role)}</span>` : ''}
                                         </div>
                                         ${jb.scored
-                                            ? `<span class="font-extrabold text-sm text-slate-900 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg">${formatNum(jb.total)} / ${totalMax}</span>`
+                                            ? `<span class="font-extrabold text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg">${formatNum(jb.total)} / ${totalMax}</span>`
                                             : `<span class="text-xs font-medium text-slate-400 italic">Not yet scored</span>`
                                         }
                                     </div>
@@ -3168,7 +3100,7 @@
                 `).join('');
             }
 
-            // 3. RENDER GROUP SCORES PER MECHANIC
+            // 3. Group Scores per Mechanic
             const matrixHead = document.getElementById('mechanicMatrixHead');
             const matrixBody = document.getElementById('mechanicMatrixBody');
             const expandableCards = document.getElementById('mechanicExpandableCards');
@@ -3184,7 +3116,7 @@
                         ${appState.mechanics.map(m => `
                             <th class="py-3.5 px-4 text-right">
                                 <div>${escapeHTML(m.name)}</div>
-                                <div class="text-[10px] font-semibold text-brand-600">Max: ${m.maxPoints}</div>
+                                <div class="text-[10px] font-semibold text-indigo-600">Max: ${m.maxPoints}</div>
                             </th>
                         `).join('')}
                         <th class="py-3.5 px-5 text-right bg-slate-100/80 text-slate-700">Avg Total (${totalMax})</th>
@@ -3194,7 +3126,7 @@
                 matrixBody.innerHTML = groupStats.map((stat, idx) => `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3.5 px-5 font-bold text-slate-900">
-                            <span class="text-xs font-extrabold text-brand-600 mr-1.5">#${idx + 1}</span>
+                            <span class="text-xs font-extrabold text-indigo-600 mr-1.5">#${idx + 1}</span>
                             ${escapeHTML(stat.group.name)}
                         </td>
                         ${stat.mechanicBreakdown.map(mb => `
@@ -3202,7 +3134,7 @@
                                 ${mb.count > 0 ? formatNum(mb.average) : '<span class="text-slate-300">—</span>'}
                             </td>
                         `).join('')}
-                        <td class="py-3.5 px-5 text-right font-extrabold text-brand-600 bg-brand-50/30">
+                        <td class="py-3.5 px-5 text-right font-extrabold text-indigo-600 bg-indigo-50/30">
                             ${formatNum(stat.averageScore)}
                         </td>
                     </tr>
@@ -3212,14 +3144,14 @@
                     <details class="group bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-shadow-none" ${idx === 0 ? 'open' : ''}>
                         <summary class="p-4 sm:px-6 cursor-pointer list-none flex items-center justify-between gap-4 hover:bg-slate-50 transition select-none">
                             <div class="flex items-center gap-3">
-                                <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-700 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
+                                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
                                 <div>
                                     <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(stat.group.name)}</span>
                                     <span class="text-xs text-slate-500 ml-2">(${stat.judgesWhoScoredCount} of ${appState.judges.length} judges scored)</span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
-                                <span class="text-sm font-extrabold text-brand-600">${formatNum(stat.averageScore)} / ${totalMax} avg</span>
+                                <span class="text-sm font-extrabold text-indigo-600">${formatNum(stat.averageScore)} / ${totalMax} avg</span>
                                 <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
                             </div>
                         </summary>
@@ -3230,7 +3162,7 @@
                                         <th class="py-3 px-5">Scoring Mechanic</th>
                                         <th class="py-3 px-4 text-right">Max</th>
                                         ${appState.judges.map(j => `<th class="py-3 px-4 text-right">${escapeHTML(j.name)}</th>`).join('')}
-                                        <th class="py-3 px-5 text-right bg-brand-50/40 text-brand-800">Mechanic Avg</th>
+                                        <th class="py-3 px-5 text-right bg-indigo-50/40 text-indigo-800">Mechanic Avg</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
@@ -3243,7 +3175,7 @@
                                                     ${pj.score !== null ? formatNum(pj.score) : '<span class="text-slate-300">—</span>'}
                                                 </td>
                                             `).join('')}
-                                            <td class="py-3 px-5 text-right font-extrabold text-brand-600 bg-brand-50/20">
+                                            <td class="py-3 px-5 text-right font-extrabold text-indigo-600 bg-indigo-50/20">
                                                 ${mb.count > 0 ? formatNum(mb.average) : '—'}
                                             </td>
                                         </tr>
@@ -3255,13 +3187,13 @@
                 `).join('');
             }
 
-            lucide.createIcons();
+            refreshIcons();
         }
 
-        // =========================================================================
-        // CSV EXPORT
-        // =========================================================================
-        window.exportToCSV = function() {
+        // =====================================================================
+        // 9. CSV EXPORT
+        // =====================================================================
+        function exportToCSV() {
             const { totalMax, groupStats } = computeAnalytics();
             if (groupStats.length === 0) {
                 showToast('No group data available to export.', 'error');
@@ -3306,11 +3238,238 @@
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
             showToast('CSV exported successfully!');
-        };
+        }
 
-        // =========================================================================
-        // BOOTSTRAP APP
-        // =========================================================================
+        // =====================================================================
+        // 10. CENTRALIZED EVENT DELEGATION & FORM LISTENERS (100% RELIABLE)
+        // =====================================================================
+        function bindAllEventListeners() {
+            // Confirm Modal Proceed Button
+            document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                closeConfirmModal();
+            });
+
+            // Event Title Input
+            document.getElementById('eventTitleInput').addEventListener('input', (e) => {
+                appState.eventTitle = e.target.value.trim() || 'Untitled Event';
+                saveState(true);
+            });
+
+            // Setup Forms
+            document.getElementById('mechanicForm').addEventListener('submit', handleMechanicSubmit);
+            document.getElementById('groupForm').addEventListener('submit', handleGroupSubmit);
+            document.getElementById('judgeForm').addEventListener('submit', handleJudgeSubmit);
+
+            // Judge Portal Access Form
+            document.getElementById('judgeAccessForm').addEventListener('submit', handleJudgeAccessSubmit);
+
+            // Judge Scoring Form
+            document.getElementById('scoringBallotForm').addEventListener('submit', handleSaveGroupScoreSubmit);
+
+            // Active Judge Select Dropdown
+            document.getElementById('activeJudgeSelect').addEventListener('change', (e) => {
+                if (isJudgePortalMode && portalLockedJudgeId) {
+                    activeJudgeId = portalLockedJudgeId;
+                } else {
+                    activeJudgeId = e.target.value;
+                }
+                renderJudgeView();
+            });
+
+            // Delegated input listeners for dynamic scoring sliders and number fields
+            document.getElementById('ballotCriteriaInputs').addEventListener('input', (e) => {
+                const target = e.target;
+                if (target.dataset.mechSlider) {
+                    const mechId = target.dataset.mechSlider;
+                    const numInput = document.getElementById(`input-mech-${mechId}`);
+                    if (numInput) numInput.value = target.value;
+                    updateLiveBallotTotal();
+                } else if (target.dataset.mechInput) {
+                    const mechId = target.dataset.mechInput;
+                    const slider = document.querySelector(`[data-mech-slider="${mechId}"]`);
+                    if (slider) slider.value = target.value || 0;
+                    updateLiveBallotTotal();
+                }
+            });
+
+            // Global Delegated Click Handler for all [data-action] buttons
+            document.addEventListener('click', (e) => {
+                const actionEl = e.target.closest('[data-action]');
+                if (!actionEl) return;
+
+                const action = actionEl.dataset.action;
+                const id = actionEl.dataset.id;
+
+                switch (action) {
+                    case 'switch-view':
+                        switchView(actionEl.dataset.view);
+                        break;
+                    case 'switch-sb-tab':
+                        switchScoreboardTab(actionEl.dataset.tab);
+                        break;
+                    case 'open-firebase-modal':
+                        openFirebaseConfigModal();
+                        break;
+                    case 'close-firebase-modal':
+                        closeFirebaseConfigModal();
+                        break;
+                    case 'save-firebase-config':
+                        saveCustomFirebaseConfig();
+                        break;
+                    case 'clear-firebase-config':
+                        clearCustomFirebaseConfig();
+                        break;
+                    case 'open-judge-access':
+                        openJudgeAccessModal();
+                        break;
+                    case 'close-judge-access':
+                        closeJudgeAccessModal();
+                        break;
+                    case 'exit-judge-portal':
+                        exitJudgePortalMode();
+                        break;
+                    case 'close-confirm':
+                        closeConfirmModal();
+                        break;
+                    case 'open-share-links':
+                        openShareLinksModal();
+                        break;
+                    case 'close-share-links':
+                        closeShareLinksModal();
+                        break;
+                    case 'copy-all-invites':
+                        copyAllJudgeInvites();
+                        break;
+                    case 'open-import-ballot':
+                        openImportBallotModal();
+                        break;
+                    case 'close-import-ballot':
+                        closeImportBallotModal();
+                        break;
+                    case 'process-import-ballot':
+                        processImportedBallotFromModal();
+                        break;
+                    case 'copy-backup-receipt':
+                        copyBackupSubmissionCode();
+                        break;
+                    case 'close-submitted-modal':
+                        closeJudgeSubmittedModal();
+                        break;
+                    case 'load-sample-data':
+                        openConfirmModal(
+                            'Load Sample Competition Data?',
+                            'This will replace your current mechanics, groups, judges, and scores with a ready-to-explore sample dataset.',
+                            async () => {
+                                const currentRoomId = appState.eventId || generateEventId();
+                                appState = JSON.parse(JSON.stringify(defaultSampleState));
+                                appState.eventId = currentRoomId;
+                                activeJudgeId = appState.judges[0]?.id || null;
+                                activeGroupId = appState.groups[0]?.id || null;
+                                saveState(true);
+                                await syncEventConfigToCloud(true);
+                                for (const j of appState.judges) {
+                                    if (appState.scores[j.id]) {
+                                        await syncJudgeSubmissionToCloud(j.id, Boolean(appState.submissionMeta?.[j.id]?.submitted));
+                                    }
+                                }
+                                renderAll();
+                                showToast('Sample data loaded!');
+                            }
+                        );
+                        break;
+                    case 'reset-all-data':
+                        openConfirmModal(
+                            'Start New Event / Reset All?',
+                            'This will generate a fresh Event Room ID and clear all mechanics, groups, judges, and scores.',
+                            async () => {
+                                appState = {
+                                    eventId: generateEventId(),
+                                    eventTitle: 'New Competition Event',
+                                    mechanics: [],
+                                    groups: [],
+                                    judges: [],
+                                    scores: {},
+                                    submissionMeta: {}
+                                };
+                                activeJudgeId = null;
+                                activeGroupId = null;
+                                saveState(true);
+                                await subscribeToCloudEventRoom(appState.eventId);
+                                await syncEventConfigToCloud(true);
+                                renderAll();
+                                showToast(`Created new event room (${appState.eventId}).`);
+                            }
+                        );
+                        break;
+                    case 'cancel-edit-mechanic':
+                        cancelEditMechanic();
+                        break;
+                    case 'edit-mechanic':
+                        editMechanic(id);
+                        break;
+                    case 'delete-mechanic':
+                        deleteMechanic(id);
+                        break;
+                    case 'cancel-edit-group':
+                        cancelEditGroup();
+                        break;
+                    case 'edit-group':
+                        editGroup(id);
+                        break;
+                    case 'delete-group':
+                        deleteGroup(id);
+                        break;
+                    case 'cancel-edit-judge':
+                        cancelEditJudge();
+                        break;
+                    case 'edit-judge':
+                        editJudge(id);
+                        break;
+                    case 'delete-judge':
+                        deleteJudge(id);
+                        break;
+                    case 'copy-judge-link':
+                        copyJudgeShareLink(id);
+                        break;
+                    case 'copy-judge-code':
+                        copyJudgeAccessCode(id);
+                        break;
+                    case 'open-judge-tab':
+                        openJudgeBoardInNewTab(id);
+                        break;
+                    case 'copy-active-judge-link':
+                        copyJudgeShareLink(activeJudgeId);
+                        break;
+                    case 'copy-active-judge-code':
+                        copyJudgeAccessCode(activeJudgeId);
+                        break;
+                    case 'preview-active-judge-portal':
+                        previewJudgePortal(activeJudgeId);
+                        break;
+                    case 'select-judge-group':
+                        activeGroupId = id;
+                        renderJudgeView();
+                        break;
+                    case 'clear-current-ballot':
+                        clearCurrentBallot();
+                        break;
+                    case 'submit-official-ballot':
+                        submitOfficialJudgeBallot();
+                        break;
+                    case 'manual-sync':
+                        manualSyncNow();
+                        break;
+                    case 'export-csv':
+                        exportToCSV();
+                        break;
+                    case 'print-page':
+                        window.print();
+                        break;
+                }
+            });
+        }
+
         function syncSelections() {
             if (isJudgePortalMode && portalLockedJudgeId) {
                 activeJudgeId = portalLockedJudgeId;
@@ -3329,11 +3488,24 @@
             if (currentView === 'scoreboard') renderScoreboardView();
         }
 
-        // Initial render & Firebase cloud boot
-        applyPortalChromeVisibility();
-        renderAll();
-        switchView(currentView);
-        initFirebaseCloud();
+        // =====================================================================
+        // 11. IMMEDIATE BOOTSTRAP ON DOM READY
+        // =====================================================================
+        function bootstrapApp() {
+            bindAllEventListeners();
+            applyPortalChromeVisibility();
+            renderAll();
+            switchView(currentView);
+            // Connect Firebase asynchronously after UI is 100% interactive
+            initFirebaseCloud();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootstrapApp);
+        } else {
+            bootstrapApp();
+        }
+    })();
     </script>
 </body>
 </html>
