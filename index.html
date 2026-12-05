@@ -56,6 +56,14 @@
         input[type=number] {
             -moz-appearance: textfield;
         }
+        @keyframes scoreRevealPop {
+            0% { opacity: 0; transform: scale(0.88); filter: blur(6px); }
+            60% { opacity: 1; transform: scale(1.04); filter: blur(0); }
+            100% { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+        .score-revealed-anim {
+            animation: scoreRevealPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
@@ -745,19 +753,37 @@
             </div>
 
             <!-- Sub-View Switcher Pills -->
-            <div class="flex flex-wrap items-center gap-2 no-print">
-                <button type="button" data-action="switch-sb-tab" data-tab="leaderboard" id="sb-tab-leaderboard" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-xs cursor-pointer">
-                    <i data-lucide="trophy" class="w-4 h-4"></i>
-                    <span>Overall Leaderboard</span>
-                </button>
-                <button type="button" data-action="switch-sb-tab" data-tab="per-group" id="sb-tab-per-group" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>Scores per Group (By Judge)</span>
-                </button>
-                <button type="button" data-action="switch-sb-tab" data-tab="per-mechanic" id="sb-tab-per-mechanic" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                    <i data-lucide="table" class="w-4 h-4"></i>
-                    <span>Group Scores per Mechanic</span>
-                </button>
+            <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-action="switch-sb-tab" data-tab="leaderboard" id="sb-tab-leaderboard" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-xs cursor-pointer">
+                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                        <span>Overall Leaderboard</span>
+                    </button>
+                    <button type="button" data-action="switch-sb-tab" data-tab="per-group" id="sb-tab-per-group" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Scores per Group (By Judge)</span>
+                    </button>
+                    <button type="button" data-action="switch-sb-tab" data-tab="per-mechanic" id="sb-tab-per-mechanic" class="sb-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <i data-lucide="table" class="w-4 h-4"></i>
+                        <span>Group Scores per Mechanic</span>
+                    </button>
+                </div>
+
+                <!-- Dramatic Score Reveal Controls -->
+                <div class="flex flex-wrap items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-2xs">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-slate-600 mr-1">
+                        <i data-lucide="eye" class="w-3.5 h-3.5 text-indigo-600"></i>
+                        <span id="revealedTeamsCounter">0 of 0 Teams Revealed</span>
+                    </div>
+                    <button type="button" data-action="reveal-all-scores" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Reveal All Scores</span>
+                    </button>
+                    <button type="button" data-action="hide-all-scores" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        <span>Hide All</span>
+                    </button>
+                </div>
             </div>
 
             <!-- SUB-VIEW A: OVERALL LEADERBOARD -->
@@ -767,9 +793,12 @@
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-shadow-none">
-                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-                        <h3 class="text-base font-bold text-slate-900">Complete Standings</h3>
-                        <span class="text-xs text-slate-500">Ranked by Average Score across Judges</span>
+                    <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Complete Standings</h3>
+                            <p class="text-xs text-slate-500">Scores are hidden by default. Click <strong>Reveal Score</strong> per team to unveil results.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Live Firebase Sync Enabled</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -781,6 +810,7 @@
                                     <th class="py-3.5 px-5 text-right">Cumulative Pts</th>
                                     <th class="py-3.5 px-5 text-right">Average Score</th>
                                     <th class="py-3.5 px-5 text-right w-36">Percentage</th>
+                                    <th class="py-3.5 px-5 text-right w-40 no-print">Visibility</th>
                                 </tr>
                             </thead>
                             <tbody id="leaderboardTableBody" class="divide-y divide-slate-100 text-sm">
@@ -846,12 +876,23 @@
         'use strict';
 
         // =====================================================================
-        // 1. CONSTANTS, STATE & PORTABLE ENCODING HELPERS
+        // 1. CONSTANTS, USER FIREBASE CONFIG & STATE
         // =====================================================================
-        const STORAGE_KEY = 'scorepulse_app_state_v4';
+        const STORAGE_KEY = 'scorepulse_app_state_v5';
         const CUSTOM_FB_STORAGE_KEY = 'scorepulse_custom_firebase_config';
         const HANDOFF_STORAGE_KEY = 'scorepulse_judge_handoff';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'scorepulse-default';
+
+        // Primary Firebase Project Configuration
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBDRouGQFfOa0Ig4Hnn6l2NxW7aAQ6HePk",
+            authDomain: "onlinescoring-336a5.firebaseapp.com",
+            projectId: "onlinescoring-336a5",
+            storageBucket: "onlinescoring-336a5.firebasestorage.app",
+            messagingSenderId: "618367058172",
+            appId: "1:618367058172:web:b3885fbc0634c985a95779",
+            measurementId: "G-CN17R2LKGK"
+        };
 
         // Firebase runtime handles (populated asynchronously by initFirebaseCloud)
         let fbModules = null;
@@ -1005,7 +1046,8 @@
                 'jdg-1': { submitted: true, submittedAt: Date.now() - 3600000, updatedAt: Date.now() - 3600000 },
                 'jdg-2': { submitted: true, submittedAt: Date.now() - 1800000, updatedAt: Date.now() - 1800000 },
                 'jdg-3': { submitted: false, submittedAt: null, updatedAt: Date.now() - 600000 }
-            }
+            },
+            revealedGroups: {}
         };
 
         function detectJudgePortalEntry() {
@@ -1067,6 +1109,7 @@
                         if (!parsed.eventId) parsed.eventId = generateEventId();
                         if (!parsed.submissionMeta) parsed.submissionMeta = {};
                         if (!parsed.scores) parsed.scores = {};
+                        if (!parsed.revealedGroups || typeof parsed.revealedGroups !== 'object') parsed.revealedGroups = {};
                         baseState = parsed;
                     }
                 }
@@ -1077,6 +1120,7 @@
             if (!baseState) {
                 baseState = JSON.parse(JSON.stringify(defaultSampleState));
             }
+            if (!baseState.revealedGroups) baseState.revealedGroups = {};
 
             if (initialPortalEntry) {
                 const { eventId, judgeId, configPayload } = initialPortalEntry;
@@ -1088,6 +1132,7 @@
                     baseState.judges = Array.isArray(configPayload.judges) ? configPayload.judges : [];
                     if (!baseState.scores) baseState.scores = {};
                     if (!baseState.submissionMeta) baseState.submissionMeta = {};
+                    if (!baseState.revealedGroups) baseState.revealedGroups = {};
                 } else if (baseState.eventId !== eventId) {
                     baseState = {
                         eventId,
@@ -1096,7 +1141,8 @@
                         groups: [],
                         judges: [{ id: judgeId, name: `Judge (${judgeId})`, role: '' }],
                         scores: {},
-                        submissionMeta: {}
+                        submissionMeta: {},
+                        revealedGroups: {}
                     };
                 }
             }
@@ -1192,20 +1238,14 @@
 
         function markSyncedNow() {
             lastSyncedAtStr = new Date().toLocaleTimeString();
-            setSyncBadge(`Firebase Live Sync (${appState.eventId})`, 'emerald');
+            const projName = (getResolvedFirebaseConfig()?.config?.projectId) || 'onlinescoring-336a5';
+            setSyncBadge(`Firebase Live: ${projName} (${appState.eventId})`, 'emerald');
             const diagSync = document.getElementById('fbDiagLastSync');
             if (diagSync) diagSync.textContent = lastSyncedAtStr;
         }
 
         function getResolvedFirebaseConfig() {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                try {
-                    const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-                    if (parsed && parsed.apiKey && parsed.projectId) {
-                        return { config: parsed, source: 'environment' };
-                    }
-                } catch (e) {}
-            }
+            // 1. Check user-entered override in modal if explicitly saved
             try {
                 const rawCustom = localStorage.getItem(CUSTOM_FB_STORAGE_KEY);
                 if (rawCustom) {
@@ -1215,6 +1255,21 @@
                     }
                 }
             } catch (e) {}
+
+            // 2. Use the user's explicit Firebase project configuration
+            if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey && USER_FIREBASE_CONFIG.projectId) {
+                return { config: USER_FIREBASE_CONFIG, source: 'user-project' };
+            }
+
+            // 3. Fallback to injected environment config if present
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                    if (parsed && parsed.apiKey && parsed.projectId) {
+                        return { config: parsed, source: 'environment' };
+                    }
+                } catch (e) {}
+            }
             return null;
         }
 
@@ -1223,17 +1278,24 @@
 
             const performWrite = async () => {
                 try {
-                    setSyncBadge(`Syncing Config (${appState.eventId})...`, 'blue');
+                    setSyncBadge(`Syncing Firebase (${appState.eventId})...`, 'blue');
                     const { doc, setDoc, serverTimestamp } = fbModules;
-                    const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId);
-                    await setDoc(configDocRef, {
+                    const eventPayload = {
                         eventId: appState.eventId,
                         eventTitle: appState.eventTitle,
                         mechanics: appState.mechanics,
                         groups: appState.groups,
                         judges: appState.judges,
+                        revealedGroups: appState.revealedGroups || {},
                         updatedAt: serverTimestamp()
-                    }, { merge: true });
+                    };
+                    // Write to both artifact path and direct scorepulse_events path for complete compatibility
+                    const artifactEventRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId);
+                    const rootEventRef = doc(db, 'scorepulse_events', appState.eventId);
+                    await Promise.allSettled([
+                        setDoc(artifactEventRef, eventPayload, { merge: true }),
+                        setDoc(rootEventRef, eventPayload, { merge: true })
+                    ]);
                     markSyncedNow();
                 } catch (err) {
                     console.warn('Error syncing event config to Firebase:', err);
@@ -1348,9 +1410,13 @@
             setSyncBadge('Saving to Firebase...', 'blue');
             try {
                 const { doc, setDoc } = fbModules;
-                const ballotDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId, 'ballots', judgeId);
                 const payload = buildFirestoreBallotPayload(judgeId, isOfficialSubmit);
-                await setDoc(ballotDocRef, payload, { merge: true });
+                const artifactBallotRef = doc(db, 'artifacts', appId, 'public', 'data', 'scorepulse_events', appState.eventId, 'ballots', judgeId);
+                const rootBallotRef = doc(db, 'scorepulse_events', appState.eventId, 'ballots', judgeId);
+                await Promise.allSettled([
+                    setDoc(artifactBallotRef, payload, { merge: true }),
+                    setDoc(rootBallotRef, payload, { merge: true })
+                ]);
                 markSyncedNow();
                 return true;
             } catch (err) {
@@ -1923,6 +1989,9 @@
                         if (Array.isArray(remote.mechanics)) appState.mechanics = remote.mechanics;
                         if (Array.isArray(remote.groups)) appState.groups = remote.groups;
                         if (Array.isArray(remote.judges)) appState.judges = remote.judges;
+                        if (remote.revealedGroups && typeof remote.revealedGroups === 'object') {
+                            appState.revealedGroups = remote.revealedGroups;
+                        }
                     }
                 }
 
@@ -2142,402 +2211,541 @@
         }
 
         // =====================================================================
-        // 5. NAVIGATION & VIEW SWITCHING
+        // 8. VIEW 3: SCOREBOARD, SCORE REVEAL & BREAKDOWN CALCULATIONS
         // =====================================================================
-        function switchView(viewName) {
-            if (isJudgePortalMode && viewName !== 'judge') {
-                viewName = 'judge';
-            }
-            currentView = viewName;
-            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            const targetSection = document.getElementById(`view-${viewName}`);
-            if (targetSection) targetSection.classList.remove('hidden');
+        function isGroupRevealed(groupId) {
+            return Boolean(appState.revealedGroups && appState.revealedGroups[groupId]);
+        }
 
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
-                btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        function toggleGroupScoreReveal(groupId) {
+            if (!groupId) return;
+            if (!appState.revealedGroups) appState.revealedGroups = {};
+            const nextState = !appState.revealedGroups[groupId];
+            appState.revealedGroups[groupId] = nextState;
+            saveState(true);
+            renderScoreboardView();
+
+            const grp = appState.groups.find(g => g.id === groupId);
+            if (grp) {
+                showToast(nextState ? `Score Revealed for ${grp.name}!` : `Score Hidden for ${grp.name}.`);
+            }
+        }
+
+        function setAllGroupsRevealed(revealAll) {
+            if (!appState.revealedGroups) appState.revealedGroups = {};
+            appState.groups.forEach(g => {
+                appState.revealedGroups[g.id] = Boolean(revealAll);
             });
-            const activeBtn = document.getElementById(`nav-${viewName}`);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
-                activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
-            }
-
-            if (viewName === 'setup') renderSetupView();
-            if (viewName === 'judge') renderJudgeView();
-            if (viewName === 'scoreboard') renderScoreboardView();
-            refreshIcons();
-        }
-
-        function switchScoreboardTab(tabName) {
-            currentScoreboardTab = tabName;
-            ['leaderboard', 'per-group', 'per-mechanic'].forEach(t => {
-                const panel = document.getElementById(`sb-panel-${t}`);
-                const btn = document.getElementById(`sb-tab-${t}`);
-                if (!panel || !btn) return;
-                if (t === tabName) {
-                    panel.classList.remove('hidden');
-                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
-                    btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-50');
-                } else {
-                    panel.classList.add('hidden');
-                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
-                    btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-50');
-                }
-            });
-            refreshIcons();
-        }
-
-        function getTotalMaxPoints() {
-            return appState.mechanics.reduce((sum, m) => sum + Number(m.maxPoints || 0), 0);
-        }
-
-        function updateGlobalHeader() {
-            const titleEl = document.getElementById('headerEventTitle');
-            if (titleEl) titleEl.textContent = appState.eventTitle || 'Untitled Event';
-
-            const inputEl = document.getElementById('eventTitleInput');
-            if (inputEl && document.activeElement !== inputEl) {
-                inputEl.value = appState.eventTitle || '';
-            }
-
-            const roomPill = document.getElementById('setupEventIdPill');
-            if (roomPill) roomPill.textContent = `Room: ${appState.eventId}`;
-
-            const totalJudges = appState.judges.length;
-            const submittedJudges = appState.judges.filter(j => Boolean(appState.submissionMeta?.[j.id]?.submitted)).length;
-            const badge = document.getElementById('navJudgeBadge');
-            if (badge) {
-                badge.textContent = `${submittedJudges}/${totalJudges}`;
-            }
-        }
-
-        // =====================================================================
-        // 6. VIEW 1: SETUP & MECHANICS CRUD
-        // =====================================================================
-        function handleMechanicSubmit(e) {
-            e.preventDefault();
-            const editId = document.getElementById('editMechanicId').value;
-            const name = document.getElementById('mechName').value.trim();
-            const maxPoints = parseFloat(document.getElementById('mechMax').value);
-            const description = document.getElementById('mechDesc').value.trim();
-
-            if (!name || isNaN(maxPoints) || maxPoints <= 0) {
-                showToast('Please enter a valid mechanic name and max points (> 0).', 'error');
-                return;
-            }
-
-            if (editId) {
-                const idx = appState.mechanics.findIndex(m => m.id === editId);
-                if (idx !== -1) {
-                    appState.mechanics[idx] = { ...appState.mechanics[idx], name, maxPoints, description };
-                    showToast('Scoring mechanic updated!');
-                }
-            } else {
-                const newMech = {
-                    id: 'mech-' + Date.now(),
-                    name,
-                    maxPoints,
-                    description
-                };
-                appState.mechanics.push(newMech);
-                showToast('Scoring mechanic added!');
-            }
-
-            cancelEditMechanic();
             saveState(true);
-            renderSetupView();
+            renderScoreboardView();
+            showToast(revealAll ? 'All team scores revealed!' : 'All team scores hidden.');
         }
 
-        function editMechanic(id) {
-            const m = appState.mechanics.find(item => item.id === id);
-            if (!m) return;
-            document.getElementById('editMechanicId').value = m.id;
-            document.getElementById('mechName').value = m.name;
-            document.getElementById('mechMax').value = m.maxPoints;
-            document.getElementById('mechDesc').value = m.description || '';
-            document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Update</span>`;
-            document.getElementById('mechCancelEditBtn').classList.remove('hidden');
-            refreshIcons();
-            document.getElementById('mechName').focus();
-        }
-
-        function cancelEditMechanic() {
-            document.getElementById('editMechanicId').value = '';
-            document.getElementById('mechanicForm').reset();
-            document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>`;
-            document.getElementById('mechCancelEditBtn').classList.add('hidden');
-            refreshIcons();
-        }
-
-        function deleteMechanic(id) {
-            const m = appState.mechanics.find(item => item.id === id);
-            openConfirmModal(
-                'Delete Mechanic?',
-                `Remove "${m?.name || 'this mechanic'}" from scoring criteria? Any scores recorded for this criterion will also be removed.`,
-                () => {
-                    appState.mechanics = appState.mechanics.filter(item => item.id !== id);
-                    Object.keys(appState.scores).forEach(jId => {
-                        Object.keys(appState.scores[jId]).forEach(gId => {
-                            if (appState.scores[jId][gId]?.criteria) {
-                                delete appState.scores[jId][gId].criteria[id];
-                            }
-                        });
-                    });
-                    saveState(true);
-                    renderSetupView();
-                    showToast('Mechanic deleted.');
-                }
-            );
-        }
-
-        function handleGroupSubmit(e) {
-            e.preventDefault();
-            const editId = document.getElementById('editGroupId').value;
-            const name = document.getElementById('groupName').value.trim();
-            const subtitle = document.getElementById('groupSubtitle').value.trim();
-            if (!name) return;
-
-            if (editId) {
-                const idx = appState.groups.findIndex(g => g.id === editId);
-                if (idx !== -1) {
-                    appState.groups[idx] = { ...appState.groups[idx], name, subtitle };
-                    showToast('Group updated!');
-                }
-            } else {
-                const newGrp = { id: 'grp-' + Date.now(), name, subtitle };
-                appState.groups.push(newGrp);
-                if (!activeGroupId) activeGroupId = newGrp.id;
-                showToast('Group added!');
-            }
-
-            cancelEditGroup();
-            saveState(true);
-            renderSetupView();
-        }
-
-        function editGroup(id) {
-            const g = appState.groups.find(item => item.id === id);
-            if (!g) return;
-            document.getElementById('editGroupId').value = g.id;
-            document.getElementById('groupName').value = g.name;
-            document.getElementById('groupSubtitle').value = g.subtitle || '';
-            document.getElementById('groupSubmitBtn').textContent = 'Save';
-            document.getElementById('groupCancelEditBtn').classList.remove('hidden');
-            document.getElementById('groupName').focus();
-        }
-
-        function cancelEditGroup() {
-            document.getElementById('editGroupId').value = '';
-            document.getElementById('groupForm').reset();
-            document.getElementById('groupSubmitBtn').textContent = 'Add';
-            document.getElementById('groupCancelEditBtn').classList.add('hidden');
-        }
-
-        function deleteGroup(id) {
-            const g = appState.groups.find(item => item.id === id);
-            openConfirmModal(
-                'Remove Group?',
-                `Delete "${g?.name || 'this group'}" and all associated judge scores?`,
-                () => {
-                    appState.groups = appState.groups.filter(item => item.id !== id);
-                    Object.keys(appState.scores).forEach(jId => {
-                        delete appState.scores[jId][id];
-                    });
-                    if (activeGroupId === id) activeGroupId = appState.groups[0]?.id || null;
-                    saveState(true);
-                    renderSetupView();
-                    showToast('Group removed.');
-                }
-            );
-        }
-
-        function handleJudgeSubmit(e) {
-            e.preventDefault();
-            const editId = document.getElementById('editJudgeId').value;
-            const name = document.getElementById('judgeName').value.trim();
-            const role = document.getElementById('judgeRole').value.trim();
-            if (!name) return;
-
-            if (editId) {
-                const idx = appState.judges.findIndex(j => j.id === editId);
-                if (idx !== -1) {
-                    appState.judges[idx] = { ...appState.judges[idx], name, role };
-                    showToast('Judge updated!');
-                }
-            } else {
-                const nextNum = appState.judges.length + 1;
-                let newId = `jdg-${nextNum}`;
-                while (appState.judges.some(j => j.id === newId)) {
-                    newId = `jdg-${Date.now().toString().slice(-4)}`;
-                }
-                const newJudge = { id: newId, name, role };
-                appState.judges.push(newJudge);
-                if (!activeJudgeId) activeJudgeId = newJudge.id;
-                showToast(`Judge added! Code: ${getJudgeAccessCode(appState.eventId, newJudge.id)}`);
-            }
-
-            cancelEditJudge();
-            saveState(true);
-            renderSetupView();
-        }
-
-        function editJudge(id) {
-            const j = appState.judges.find(item => item.id === id);
-            if (!j) return;
-            document.getElementById('editJudgeId').value = j.id;
-            document.getElementById('judgeName').value = j.name;
-            document.getElementById('judgeRole').value = j.role || '';
-            document.getElementById('judgeSubmitBtn').textContent = 'Save';
-            document.getElementById('judgeCancelEditBtn').classList.remove('hidden');
-            document.getElementById('judgeName').focus();
-        }
-
-        function cancelEditJudge() {
-            document.getElementById('editJudgeId').value = '';
-            document.getElementById('judgeForm').reset();
-            document.getElementById('judgeSubmitBtn').textContent = 'Add';
-            document.getElementById('judgeCancelEditBtn').classList.add('hidden');
-        }
-
-        function deleteJudge(id) {
-            const j = appState.judges.find(item => item.id === id);
-            openConfirmModal(
-                'Remove Judge?',
-                `Delete "${j?.name || 'this judge'}" and all scores submitted by this judge?`,
-                () => {
-                    appState.judges = appState.judges.filter(item => item.id !== id);
-                    delete appState.scores[id];
-                    if (appState.submissionMeta) delete appState.submissionMeta[id];
-                    if (activeJudgeId === id) activeJudgeId = appState.judges[0]?.id || null;
-                    saveState(true);
-                    renderSetupView();
-                    showToast('Judge removed.');
-                }
-            );
-        }
-
-        function renderSetupView() {
-            updateGlobalHeader();
+        function computeAnalytics() {
             const totalMax = getTotalMaxPoints();
-            const badge = document.getElementById('totalMaxPointsBadge');
-            badge.innerHTML = `<i data-lucide="calculator" class="w-4 h-4"></i><span>Total Max Points: ${totalMax} pts</span>`;
-            if (totalMax === 100) {
-                badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto';
-            } else if (totalMax === 0) {
-                badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 border border-slate-200 self-start sm:self-auto';
-            } else {
-                badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start sm:self-auto';
+            const groupStats = appState.groups.map(group => {
+                let cumulativeTotal = 0;
+                let judgesWhoScoredCount = 0;
+
+                const judgeBreakdown = appState.judges.map(judge => {
+                    const scored = isGroupScoredByJudge(judge.id, group.id);
+                    const total = scored ? getJudgeGroupTotal(judge.id, group.id) : null;
+                    const remarks = appState.scores[judge.id]?.[group.id]?.remarks || '';
+                    if (scored) {
+                        cumulativeTotal += total;
+                        judgesWhoScoredCount++;
+                    }
+                    return {
+                        judge,
+                        scored,
+                        total,
+                        remarks
+                    };
+                });
+
+                const averageScore = judgesWhoScoredCount > 0 ? (cumulativeTotal / judgesWhoScoredCount) : 0;
+                const percentage = totalMax > 0 ? (averageScore / totalMax) * 100 : 0;
+
+                const mechanicBreakdown = appState.mechanics.map(mech => {
+                    let mechSum = 0;
+                    let mechCount = 0;
+                    const perJudgeMech = appState.judges.map(judge => {
+                        const rawVal = appState.scores[judge.id]?.[group.id]?.criteria?.[mech.id];
+                        const hasVal = rawVal !== undefined && rawVal !== '';
+                        const numVal = hasVal ? parseFloat(rawVal) : null;
+                        if (hasVal && !isNaN(numVal)) {
+                            mechSum += numVal;
+                            mechCount++;
+                        }
+                        return {
+                            judge,
+                            score: numVal
+                        };
+                    });
+                    const avgMech = mechCount > 0 ? (mechSum / mechCount) : 0;
+                    return {
+                        mechanic: mech,
+                        average: avgMech,
+                        sum: mechSum,
+                        count: mechCount,
+                        perJudge: perJudgeMech
+                    };
+                });
+
+                return {
+                    group,
+                    cumulativeTotal,
+                    judgesWhoScoredCount,
+                    averageScore,
+                    percentage,
+                    judgeBreakdown,
+                    mechanicBreakdown,
+                    revealed: isGroupRevealed(group.id)
+                };
+            });
+
+            // Only sort by actual score once revealed so hidden teams don't leak rank order before reveal!
+            const anyRevealed = groupStats.some(s => s.revealed);
+            if (anyRevealed) {
+                groupStats.sort((a, b) => {
+                    if (a.revealed !== b.revealed) return a.revealed ? -1 : 1;
+                    if (a.revealed && b.revealed) {
+                        if (b.averageScore !== a.averageScore) return b.averageScore - a.averageScore;
+                        return b.cumulativeTotal - a.cumulativeTotal;
+                    }
+                    return 0;
+                });
             }
 
-            // Mechanics List
-            const mechContainer = document.getElementById('mechanicsList');
-            if (appState.mechanics.length === 0) {
-                mechContainer.innerHTML = `
-                    <div class="p-8 text-center text-sm text-slate-400">
-                        No scoring mechanics defined yet. Add your first criterion above.
-                    </div>
-                `;
+            return { totalMax, groupStats };
+        }
+
+        function formatNum(n) {
+            if (n === null || n === undefined || isNaN(n)) return '—';
+            return Number.isInteger(n) ? n.toString() : n.toFixed(2);
+        }
+
+        function renderScoreboardView() {
+            updateGlobalHeader();
+            const { totalMax, groupStats } = computeAnalytics();
+
+            document.getElementById('scoreboardEventTitle').textContent = appState.eventTitle || 'Scoreboard';
+            document.getElementById('scoreboardMetaSummary').textContent =
+                `${appState.groups.length} Participating Groups • ${appState.judges.length} Judges • ${totalMax} Max Points`;
+
+            const revealedCount = appState.groups.filter(g => isGroupRevealed(g.id)).length;
+            const revCounterEl = document.getElementById('revealedTeamsCounter');
+            if (revCounterEl) {
+                revCounterEl.textContent = `${revealedCount} of ${appState.groups.length} Teams Revealed`;
+            }
+
+            const submittedJudgesCount = appState.judges.filter(j => Boolean(appState.submissionMeta?.[j.id]?.submitted)).length;
+            document.getElementById('liveSubmissionSummaryBadge').textContent =
+                `${submittedJudgesCount} of ${appState.judges.length} Judges Submitted`;
+
+            const judgeStatusList = document.getElementById('scoreboardJudgeStatusList');
+            if (appState.judges.length === 0) {
+                judgeStatusList.innerHTML = `<span class="text-xs text-slate-400">No judges configured yet.</span>`;
             } else {
-                mechContainer.innerHTML = appState.mechanics.map((m, idx) => {
-                    const weightPct = totalMax > 0 ? Math.round((m.maxPoints / totalMax) * 100) : 0;
-                    return `
-                        <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-                            <div class="flex items-start gap-3.5">
-                                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(m.name)}</span>
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${m.maxPoints} pts</span>
-                                        <span class="text-xs font-medium text-slate-400">(${weightPct}% weight)</span>
+                judgeStatusList.innerHTML = appState.judges.map(j => {
+                    const meta = appState.submissionMeta?.[j.id];
+                    const isSubmitted = Boolean(meta?.submitted);
+                    const accessCode = getJudgeAccessCode(appState.eventId, j.id);
+                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
+                    const timeStr = meta?.submittedAt ? new Date(meta.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
+                    if (isSubmitted) {
+                        return `
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span class="font-bold text-emerald-900">${escapeHTML(j.name)}</span>
+                                <span class="text-[10px] font-mono text-emerald-700">(${accessCode})</span>
+                                <span class="text-emerald-700 font-medium">Submitted ${timeStr ? `@ ${timeStr}` : ''}</span>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <span class="font-semibold text-slate-700">${escapeHTML(j.name)}</span>
+                                <span class="text-[10px] font-mono text-slate-500">(${accessCode})</span>
+                                <span class="text-slate-500">Pending (${scoredCount}/${appState.groups.length})</span>
+                            </div>
+                        `;
+                    }
+                }).join('');
+            }
+
+            switchScoreboardTab(currentScoreboardTab);
+
+            // 1. Podium & Leaderboard
+            const podiumEl = document.getElementById('podiumContainer');
+            const tbodyEl = document.getElementById('leaderboardTableBody');
+
+            if (groupStats.length === 0) {
+                podiumEl.innerHTML = '';
+                tbodyEl.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">No groups available. Configure groups in Setup & Mechanics.</td></tr>`;
+            } else {
+                const topThree = groupStats.slice(0, 3);
+                const podiumStyles = [
+                    { badge: '1st Place • Gold', ring: 'border-amber-300 bg-gradient-to-b from-amber-50/80 to-white', iconBg: 'bg-amber-400 text-white' },
+                    { badge: '2nd Place • Silver', ring: 'border-slate-300 bg-gradient-to-b from-slate-100/80 to-white', iconBg: 'bg-slate-400 text-white' },
+                    { badge: '3rd Place • Bronze', ring: 'border-orange-200 bg-gradient-to-b from-orange-50/70 to-white', iconBg: 'bg-orange-400 text-white' }
+                ];
+
+                podiumEl.innerHTML = topThree.map((stat, idx) => {
+                    const style = podiumStyles[idx];
+                    if (!stat.revealed) {
+                        return `
+                            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between print-shadow-none">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> Score Locked
+                                    </span>
+                                    <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center font-extrabold text-sm">
+                                        ?
                                     </div>
-                                    ${m.description ? `<p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHTML(m.description)}</p>` : ''}
+                                </div>
+                                <div class="my-3">
+                                    <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHTML(stat.group.name)}</h3>
+                                    <p class="text-xs text-slate-500 truncate">${escapeHTML(stat.group.subtitle || 'Participating Group')}</p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 font-mono text-xs font-bold select-none">
+                                        ••• / ${totalMax}
+                                    </span>
+                                    <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        <span>Reveal Score</span>
+                                    </button>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1.5 self-end sm:self-center">
-                                <button type="button" data-action="edit-mechanic" data-id="${m.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Edit Mechanic">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                        `;
+                    }
+
+                    return `
+                        <div class="rounded-2xl border ${style.ring} p-5 shadow-xs flex flex-col justify-between print-shadow-none score-revealed-anim">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">${style.badge}</span>
+                                <div class="w-8 h-8 rounded-xl ${style.iconBg} flex items-center justify-center font-extrabold text-sm shadow-2xs">
+                                    #${idx + 1}
+                                </div>
+                            </div>
+                            <div class="my-3">
+                                <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHTML(stat.group.name)}</h3>
+                                <p class="text-xs text-slate-500 truncate">${escapeHTML(stat.group.subtitle || 'Participating Group')}</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-200/70 flex items-baseline justify-between">
+                                <div>
+                                    <span class="text-2xl font-extrabold text-indigo-600">${formatNum(stat.averageScore)}</span>
+                                    <span class="text-xs font-semibold text-slate-400">/ ${totalMax} avg</span>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+                                    ${stat.percentage.toFixed(1)}%
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                tbodyEl.innerHTML = groupStats.map((stat, idx) => {
+                    if (!stat.revealed) {
+                        return `
+                            <tr class="hover:bg-slate-50/90 transition">
+                                <td class="py-4 px-5">
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-400 font-bold text-xs">?</span>
+                                </td>
+                                <td class="py-4 px-5">
+                                    <div class="font-bold text-slate-900">${escapeHTML(stat.group.name)}</div>
+                                    ${stat.group.subtitle ? `<div class="text-xs text-slate-500">${escapeHTML(stat.group.subtitle)}</div>` : ''}
+                                </td>
+                                <td class="py-4 px-5 text-center">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                                        ${stat.judgesWhoScoredCount} / ${appState.judges.length}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-5 text-right">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 font-mono text-xs font-bold select-none">
+                                        <i data-lucide="lock" class="w-3 h-3"></i> ••• pts
+                                    </span>
+                                </td>
+                                <td class="py-4 px-5 text-right">
+                                    <span class="inline-block px-3 py-1 rounded-lg bg-slate-100 text-slate-400 font-mono text-sm font-bold select-none">
+                                        •••
+                                    </span>
+                                </td>
+                                <td class="py-4 px-5 text-right">
+                                    <span class="text-xs font-mono font-bold text-slate-400 select-none">••.%</span>
+                                </td>
+                                <td class="py-4 px-5 text-right no-print">
+                                    <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        <span>Reveal Score</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+
+                    const rankBadge = idx === 0
+                        ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs">1</span>`
+                        : idx === 1
+                        ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-800 font-extrabold text-xs">2</span>`
+                        : idx === 2
+                        ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-800 font-extrabold text-xs">3</span>`
+                        : `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">${idx + 1}</span>`;
+
+                    return `
+                        <tr class="hover:bg-slate-50/90 transition score-revealed-anim">
+                            <td class="py-4 px-5">${rankBadge}</td>
+                            <td class="py-4 px-5">
+                                <div class="font-bold text-slate-900">${escapeHTML(stat.group.name)}</div>
+                                ${stat.group.subtitle ? `<div class="text-xs text-slate-500">${escapeHTML(stat.group.subtitle)}</div>` : ''}
+                            </td>
+                            <td class="py-4 px-5 text-center">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                                    ${stat.judgesWhoScoredCount} / ${appState.judges.length}
+                                </span>
+                            </td>
+                            <td class="py-4 px-5 text-right font-semibold text-slate-700">${formatNum(stat.cumulativeTotal)} pts</td>
+                            <td class="py-4 px-5 text-right font-extrabold text-indigo-600 text-base">${formatNum(stat.averageScore)}</td>
+                            <td class="py-4 px-5 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <div class="w-16 h-2 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
+                                        <div class="h-full bg-indigo-600 rounded-full" style="width: ${Math.min(100, stat.percentage)}%"></div>
+                                    </div>
+                                    <span class="font-bold text-slate-700 text-xs w-12">${stat.percentage.toFixed(1)}%</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-5 text-right no-print">
+                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition inline-flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                                    <span>Hide</span>
                                 </button>
-                                <button type="button" data-action="delete-mechanic" data-id="${m.id}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete Mechanic">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 2. Scores per Group (By Judge)
+            const perGroupContainer = document.getElementById('perGroupCardsContainer');
+            if (groupStats.length === 0) {
+                perGroupContainer.innerHTML = `<div class="col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">No group data to display.</div>`;
+            } else {
+                perGroupContainer.innerHTML = groupStats.map((stat, idx) => {
+                    if (!stat.revealed) {
+                        return `
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between p-6 print-shadow-none">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-500">
+                                            <i data-lucide="lock" class="w-3 h-3"></i> Hidden Score
+                                        </span>
+                                        <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${escapeHTML(stat.group.name)}</h3>
+                                        ${stat.group.subtitle ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHTML(stat.group.subtitle)}</p>` : ''}
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        ${stat.judgesWhoScoredCount} / ${appState.judges.length} Judges Scored
+                                    </span>
+                                </div>
+                                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                                    <span class="text-xs text-slate-400 font-medium">Click to unveil judge scores & remarks</span>
+                                    <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                        class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        <span>Reveal Team Score</span>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col print-shadow-none score-revealed-anim">
+                            <div class="p-5 border-b border-slate-100 bg-slate-50/60 flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-indigo-100 text-indigo-800">Rank #${idx + 1}</span>
+                                        <h3 class="text-base font-extrabold text-slate-900">${escapeHTML(stat.group.name)}</h3>
+                                    </div>
+                                    ${stat.group.subtitle ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHTML(stat.group.subtitle)}</p>` : ''}
+                                </div>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <div class="text-right">
+                                        <div class="text-lg font-extrabold text-indigo-600">${formatNum(stat.averageScore)} <span class="text-xs font-semibold text-slate-400">avg</span></div>
+                                        <div class="text-[11px] font-semibold text-slate-500">Total: ${formatNum(stat.cumulativeTotal)} pts</div>
+                                    </div>
+                                    <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                        class="no-print p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer" title="Hide Team Score">
+                                        <i data-lucide="eye-off" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="divide-y divide-slate-100 flex-1">
+                                ${stat.judgeBreakdown.map(jb => `
+                                    <div class="p-4 sm:px-5 flex flex-col gap-1.5">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <span class="font-bold text-sm text-slate-800">${escapeHTML(jb.judge.name)}</span>
+                                                ${jb.judge.role ? `<span class="text-xs text-slate-400 ml-1.5">• ${escapeHTML(jb.judge.role)}</span>` : ''}
+                                            </div>
+                                            ${jb.scored
+                                                ? `<span class="font-extrabold text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg">${formatNum(jb.total)} / ${totalMax}</span>`
+                                                : `<span class="text-xs font-medium text-slate-400 italic">Not yet scored</span>`
+                                            }
+                                        </div>
+                                        ${jb.remarks ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 italic">"${escapeHTML(jb.remarks)}"</p>` : ''}
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
                     `;
                 }).join('');
             }
 
-            // Groups List
-            document.getElementById('groupCountBadge').textContent = `${appState.groups.length} ${appState.groups.length === 1 ? 'Group' : 'Groups'}`;
-            const groupsContainer = document.getElementById('groupsList');
-            if (appState.groups.length === 0) {
-                groupsContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No groups added yet.</div>`;
-            } else {
-                groupsContainer.innerHTML = appState.groups.map((g, idx) => `
-                    <div class="p-4 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
-                            <div class="truncate">
-                                <div class="font-bold text-slate-900 text-sm truncate">${escapeHTML(g.name)}</div>
-                                ${g.subtitle ? `<div class="text-xs text-slate-500 truncate">${escapeHTML(g.subtitle)}</div>` : ''}
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" data-action="edit-group" data-id="${g.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Edit Group">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" data-action="delete-group" data-id="${g.id}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete Group">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-            }
+            // 3. Group Scores per Mechanic
+            const matrixHead = document.getElementById('mechanicMatrixHead');
+            const matrixBody = document.getElementById('mechanicMatrixBody');
+            const expandableCards = document.getElementById('mechanicExpandableCards');
 
-            // Judges List
-            document.getElementById('judgeCountBadge').textContent = `${appState.judges.length} ${appState.judges.length === 1 ? 'Judge' : 'Judges'}`;
-            const judgesContainer = document.getElementById('judgesList');
-            if (appState.judges.length === 0) {
-                judgesContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No judges added yet.</div>`;
+            if (groupStats.length === 0 || appState.mechanics.length === 0) {
+                matrixHead.innerHTML = '';
+                matrixBody.innerHTML = `<tr><td class="p-8 text-center text-slate-400">Add mechanics and groups to view the criteria breakdown.</td></tr>`;
+                expandableCards.innerHTML = '';
             } else {
-                judgesContainer.innerHTML = appState.judges.map(j => {
-                    const isSubmitted = Boolean(appState.submissionMeta?.[j.id]?.submitted);
-                    const accessCode = getJudgeAccessCode(appState.eventId, j.id);
-                    const statusTag = isSubmitted
-                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i data-lucide="check" class="w-2.5 h-2.5"></i> Submitted</span>`
-                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>`;
+                matrixHead.innerHTML = `
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th class="py-3.5 px-5">Group / Team</th>
+                        ${appState.mechanics.map(m => `
+                            <th class="py-3.5 px-4 text-right">
+                                <div>${escapeHTML(m.name)}</div>
+                                <div class="text-[10px] font-semibold text-indigo-600">Max: ${m.maxPoints}</div>
+                            </th>
+                        `).join('')}
+                        <th class="py-3.5 px-5 text-right bg-slate-100/80 text-slate-700">Avg Total (${totalMax})</th>
+                        <th class="py-3.5 px-5 text-right no-print">Action</th>
+                    </tr>
+                `;
+
+                matrixBody.innerHTML = groupStats.map((stat, idx) => {
+                    if (!stat.revealed) {
+                        return `
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-3.5 px-5 font-bold text-slate-900">
+                                    <span class="text-xs font-bold text-slate-400 mr-1.5">?</span>
+                                    ${escapeHTML(stat.group.name)}
+                                </td>
+                                ${stat.mechanicBreakdown.map(() => `
+                                    <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-400 select-none">•••</td>
+                                `).join('')}
+                                <td class="py-3.5 px-5 text-right font-mono text-xs font-bold text-slate-400 bg-slate-50/70 select-none">•••</td>
+                                <td class="py-3.5 px-5 text-right no-print">
+                                    <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition inline-flex items-center gap-1 cursor-pointer">
+                                        <i data-lucide="eye" class="w-3 h-3"></i>
+                                        <span>Reveal</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }
 
                     return `
-                        <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
-                                    ${escapeHTML(j.name.charAt(0).toUpperCase())}
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="font-bold text-slate-900 text-sm truncate">${escapeHTML(j.name)}</span>
-                                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">${accessCode}</span>
-                                        ${statusTag}
+                        <tr class="hover:bg-slate-50 transition score-revealed-anim">
+                            <td class="py-3.5 px-5 font-bold text-slate-900">
+                                <span class="text-xs font-extrabold text-indigo-600 mr-1.5">#${idx + 1}</span>
+                                ${escapeHTML(stat.group.name)}
+                            </td>
+                            ${stat.mechanicBreakdown.map(mb => `
+                                <td class="py-3.5 px-4 text-right font-semibold text-slate-700">
+                                    ${mb.count > 0 ? formatNum(mb.average) : '<span class="text-slate-300">—</span>'}
+                                </td>
+                            `).join('')}
+                            <td class="py-3.5 px-5 text-right font-extrabold text-indigo-600 bg-indigo-50/30">
+                                ${formatNum(stat.averageScore)}
+                            </td>
+                            <td class="py-3.5 px-5 text-right no-print">
+                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition inline-flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="eye-off" class="w-3 h-3"></i>
+                                    <span>Hide</span>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                expandableCards.innerHTML = groupStats.map((stat, idx) => {
+                    if (!stat.revealed) {
+                        return `
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:px-6 flex items-center justify-between gap-4 print-shadow-none">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center">
+                                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                    <div>
+                                        <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(stat.group.name)}</span>
+                                        <span class="text-xs text-slate-400 ml-2">(${stat.judgesWhoScoredCount} of ${appState.judges.length} judges scored — Hidden)</span>
                                     </div>
-                                    ${j.role ? `<div class="text-xs text-slate-500 truncate">${escapeHTML(j.role)}</div>` : ''}
                                 </div>
-                            </div>
-                            <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
-                                <button type="button" data-action="copy-judge-link" data-id="${j.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1 cursor-pointer" title="Copy personalized judging link">
-                                    <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                                    <span>Link</span>
-                                </button>
-                                <button type="button" data-action="open-judge-tab" data-id="${j.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Open Judge Board in new tab">
-                                    <i data-lucide="external-link" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" data-action="edit-judge" data-id="${j.id}" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Edit Judge">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" data-action="delete-judge" data-id="${j.id}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete Judge">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}"
+                                    class="no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                    <span>Reveal Score</span>
                                 </button>
                             </div>
-                        </div>
+                        `;
+                    }
+
+                    return `
+                        <details class="group bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-shadow-none score-revealed-anim" ${idx === 0 ? 'open' : ''}>
+                            <summary class="p-4 sm:px-6 cursor-pointer list-none flex items-center justify-between gap-4 hover:bg-slate-50 transition select-none">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
+                                    <div>
+                                        <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(stat.group.name)}</span>
+                                        <span class="text-xs text-slate-500 ml-2">(${stat.judgesWhoScoredCount} of ${appState.judges.length} judges scored)</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-sm font-extrabold text-indigo-600">${formatNum(stat.averageScore)} / ${totalMax} avg</span>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </div>
+                            </summary>
+                            <div class="border-t border-slate-100 overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            <th class="py-3 px-5">Scoring Mechanic</th>
+                                            <th class="py-3 px-4 text-right">Max</th>
+                                            ${appState.judges.map(j => `<th class="py-3 px-4 text-right">${escapeHTML(j.name)}</th>`).join('')}
+                                            <th class="py-3 px-5 text-right bg-indigo-50/40 text-indigo-800">Mechanic Avg</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${stat.mechanicBreakdown.map(mb => `
+                                            <tr>
+                                                <td class="py-3 px-5 font-semibold text-slate-800">${escapeHTML(mb.mechanic.name)}</td>
+                                                <td class="py-3 px-4 text-right text-slate-400 font-medium">${mb.mechanic.maxPoints}</td>
+                                                ${mb.perJudge.map(pj => `
+                                                    <td class="py-3 px-4 text-right font-medium text-slate-700">
+                                                        ${pj.score !== null ? formatNum(pj.score) : '<span class="text-slate-300">—</span>'}
+                                                    </td>
+                                                `).join('')}
+                                                <td class="py-3 px-5 text-right font-extrabold text-indigo-600 bg-indigo-50/20">
+                                                    ${mb.count > 0 ? formatNum(mb.average) : '—'}
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
                     `;
                 }).join('');
             }
@@ -3390,7 +3598,8 @@
                                     groups: [],
                                     judges: [],
                                     scores: {},
-                                    submissionMeta: {}
+                                    submissionMeta: {},
+                                    revealedGroups: {}
                                 };
                                 activeJudgeId = null;
                                 activeGroupId = null;
@@ -3401,6 +3610,15 @@
                                 showToast(`Created new event room (${appState.eventId}).`);
                             }
                         );
+                        break;
+                    case 'toggle-reveal-group':
+                        toggleGroupScoreReveal(id);
+                        break;
+                    case 'reveal-all-scores':
+                        setAllGroupsRevealed(true);
+                        break;
+                    case 'hide-all-scores':
+                        setAllGroupsRevealed(false);
                         break;
                     case 'cancel-edit-mechanic':
                         cancelEditMechanic();
