@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scoreboard — Real-Time Christmas Competition Scoring Board</title>
+    <title>Online Scoring System — Real-Time Competition Scoring Board</title>
     <!-- Optional Tailwind CDN (Core layout & theme are 100% self-contained in embedded CSS below) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
@@ -829,57 +829,58 @@
     <!-- Gentle Toggleable Snowfall Layer (pointer-events: none) -->
     <div id="snowOverlay" aria-hidden="true"></div>
 
-    <!-- Custom Vector SVG Definition for RNJ Golden Crest & Holly Ornament -->
+    <!-- Custom Vector SVG Definition for Online Scoring System Emblem -->
     <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
         <defs>
-            <linearGradient id="rnjGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="ossGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#fef7dc"/>
                 <stop offset="35%" stop-color="#f3d266"/>
                 <stop offset="75%" stop-color="#d4af37"/>
                 <stop offset="100%" stop-color="#8c6712"/>
             </linearGradient>
-            <linearGradient id="rnjCrimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="ossCrimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#dc2626"/>
                 <stop offset="55%" stop-color="#c41e3a"/>
                 <stop offset="100%" stop-color="#7f1d1d"/>
             </linearGradient>
-            <linearGradient id="rnjPineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <linearGradient id="ossPineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stop-color="#1a4f3b"/>
                 <stop offset="100%" stop-color="#071e16"/>
             </linearGradient>
-            <symbol id="rnj-holiday-crest" viewBox="0 0 120 120">
-                <!-- Ornament Crown Ring & Cap -->
-                <circle cx="60" cy="11" r="6" fill="none" stroke="url(#rnjGoldGrad)" stroke-width="3"/>
-                <rect x="51" y="16" width="18" height="8" rx="2.5" fill="url(#rnjGoldGrad)"/>
-                <!-- Outer Champagne Gold Medallion -->
-                <circle cx="60" cy="67" r="46" fill="url(#rnjGoldGrad)"/>
-                <!-- Inner Deep Pine Shield -->
-                <circle cx="60" cy="67" r="41" fill="url(#rnjPineGrad)" stroke="#fef7dc" stroke-width="1"/>
-                <!-- Cranberry Crimson Ribbon Banner -->
-                <path d="M23 55 Q60 43 97 55 L97 79 Q60 91 23 79 Z" fill="url(#rnjCrimsonGrad)"/>
-                <!-- Gold Filigree Arcs -->
-                <path d="M31 44 A34 34 0 0 1 89 44" fill="none" stroke="url(#rnjGoldGrad)" stroke-width="1.5" stroke-dasharray="3 3"/>
-                <path d="M31 90 A34 34 0 0 0 89 90" fill="none" stroke="url(#rnjGoldGrad)" stroke-width="1.5" stroke-dasharray="3 3"/>
-                <!-- North Star -->
-                <polygon points="60,30 62.4,36.2 69,36.8 64,41 65.5,47.3 60,43.9 54.5,47.3 56,41 51,36.8 57.6,36.2" fill="#fef7dc"/>
-                <!-- Crisp RNJ Monogram -->
-                <text x="60" y="75" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="900" font-size="27" letter-spacing="1.5" fill="#ffffff" stroke="#f3d266" stroke-width="0.5">RNJ</text>
-                <!-- Holly Leaves & Berries -->
-                <path d="M60 98 C50 93, 42 97, 45 104 C51 103, 56 101, 60 98 Z" fill="#16a34a" stroke="#bbf7d0" stroke-width="0.8"/>
-                <path d="M60 98 C70 93, 78 97, 75 104 C69 103, 64 101, 60 98 Z" fill="#15803d" stroke="#bbf7d0" stroke-width="0.8"/>
-                <circle cx="60" cy="98" r="2.6" fill="#ef4444"/>
-                <circle cx="56.8" cy="100.5" r="2.1" fill="#c41e3a"/>
-                <circle cx="63.2" cy="100.5" r="2.1" fill="#c41e3a"/>
+            <symbol id="oss-brand-emblem" viewBox="0 0 120 120">
+                <!-- Outer Gold Rounded Crest -->
+                <rect x="10" y="10" width="100" height="100" rx="26" fill="url(#ossGoldGrad)"/>
+                <!-- Inner Deep Emerald Pine Shield -->
+                <rect x="16" y="16" width="88" height="88" rx="21" fill="url(#ossPineGrad)" stroke="#fef7dc" stroke-width="1"/>
+                <!-- Subtle Gold Corner Accents -->
+                <circle cx="28" cy="28" r="2.2" fill="#f3d266"/>
+                <circle cx="92" cy="28" r="2.2" fill="#f3d266"/>
+                <circle cx="28" cy="92" r="2.2" fill="#f3d266"/>
+                <circle cx="92" cy="92" r="2.2" fill="#f3d266"/>
+                <!-- Geometric Trophy Cup & Handles -->
+                <path d="M40 34 H80 V50 C80 62 71 71 60 71 C49 71 40 62 40 50 Z" fill="url(#ossGoldGrad)"/>
+                <path d="M40 39 H31 C27 39 25 42 25 46 C25 52 30 56 37 56 H41" fill="none" stroke="url(#ossGoldGrad)" stroke-width="4" stroke-linecap="round"/>
+                <path d="M80 39 H89 C93 39 95 42 95 46 C95 52 90 56 83 56 H79" fill="none" stroke="url(#ossGoldGrad)" stroke-width="4" stroke-linecap="round"/>
+                <!-- Crimson Scoreboard Badge Inside Trophy -->
+                <rect x="46" y="40" width="28" height="17" rx="5" fill="url(#ossCrimsonGrad)" stroke="#fef7dc" stroke-width="1.2"/>
+                <!-- Scoreboard Bar Chart & Star Motif -->
+                <rect x="51" y="48" width="3.5" height="5" rx="1" fill="#fef7dc"/>
+                <rect x="58.2" y="44" width="3.5" height="9" rx="1" fill="#f3d266"/>
+                <rect x="65.5" y="46" width="3.5" height="7" rx="1" fill="#fef7dc"/>
+                <!-- Trophy Stem & Pedestal Base -->
+                <rect x="56" y="70" width="8" height="11" fill="url(#ossGoldGrad)"/>
+                <path d="M43 81 H77 L81 89 H39 Z" fill="url(#ossCrimsonGrad)" stroke="url(#ossGoldGrad)" stroke-width="1.5"/>
+                <rect x="36" y="89" width="48" height="5" rx="2.5" fill="url(#ossGoldGrad)"/>
             </symbol>
         </defs>
     </svg>
 
-    <!-- Print-Only Official RNJ Header -->
+    <!-- Print-Only Official Header -->
     <div class="hidden print-only-header" style="align-items:center;justify-content:space-between;border-bottom:2px solid #d4af37;padding:16px 24px;margin-bottom:20px;">
         <div style="display:flex;align-items:center;gap:12px;">
-            <svg style="width:48px;height:48px;"><use href="#rnj-holiday-crest"></use></svg>
+            <svg style="width:48px;height:48px;"><use href="#oss-brand-emblem"></use></svg>
             <div>
-                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#9b1b30;">RNJ Holiday Scoreboard • Official Tally</div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#9b1b30;">Online Scoring System • Official Tally</div>
                 <div id="printEventTitle" style="font-size:20px;font-weight:900;color:#071e16;">Annual Holiday Showcase</div>
             </div>
         </div>
@@ -889,22 +890,22 @@
     <!-- Festive Top Header -->
     <header class="app-header no-print">
         <div class="header-inner">
-            <!-- Brand Crest & Sync Pill -->
+            <!-- Brand Emblem & Sync Pill -->
             <div class="brand-cluster">
                 <div class="brand-logo-wrap">
-                    <svg role="img" aria-label="RNJ Holiday Ornament Crest Logo">
-                        <use href="#rnj-holiday-crest"></use>
+                    <svg role="img" aria-label="Online Scoring System Trophy & Scoreboard Logo">
+                        <use href="#oss-brand-emblem"></use>
                     </svg>
                 </div>
                 <div>
                     <div class="brand-title-row">
-                        <h1 class="brand-title">RNJ Holiday Scoreboard</h1>
+                        <h1 class="brand-title">Online Scoring System</h1>
                         <button type="button" id="syncStatusPill" data-action="open-firebase-modal" class="sync-pill" title="Inspect or configure Firebase Realtime Database">
                             <span id="syncStatusDot" class="sync-dot"></span>
                             <span id="syncStatusText">Local Sync Ready</span>
                         </button>
                     </div>
-                    <p id="headerEventTitle" class="brand-subtitle">Online Scoring System</p>
+                    <p id="headerEventTitle" class="brand-subtitle">Grand Holiday Gala & Talent Showcase</p>
                 </div>
             </div>
 
@@ -983,9 +984,9 @@
         <div class="modal-box" style="max-width:460px;">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border-warm);">
                 <div style="display:flex;align-items:center;gap:12px;">
-                    <svg style="width:44px;height:44px;flex-shrink:0;"><use href="#rnj-holiday-crest"></use></svg>
+                    <svg style="width:44px;height:44px;flex-shrink:0;"><use href="#oss-brand-emblem"></use></svg>
                     <div>
-                        <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:var(--pine-950);">RNJ Judge Portal Access</h3>
+                        <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:var(--pine-950);">Judge Portal Access</h3>
                         <p style="margin:3px 0 0 0;font-size:0.78rem;color:var(--ink-500);">Enter your Judge Access Code (e.g., <code class="font-mono">EVTXXXX-J1</code>) or paste your invite link.</p>
                     </div>
                 </div>
@@ -1049,10 +1050,10 @@
         <div class="modal-box modal-lg">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--border-warm);">
                 <div style="display:flex;align-items:center;gap:14px;">
-                    <svg style="width:48px;height:48px;flex-shrink:0;"><use href="#rnj-holiday-crest"></use></svg>
+                    <svg style="width:48px;height:48px;flex-shrink:0;"><use href="#oss-brand-emblem"></use></svg>
                     <div>
                         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                            <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--pine-950);">RNJ Holiday Judge Links & Access Codes</h3>
+                            <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--pine-950);">Judge Links & Access Codes</h3>
                             <span id="modalEventIdBadge" class="badge badge-gold font-mono">EVT-XXXX</span>
                         </div>
                         <p style="margin:3px 0 0 0;font-size:0.78rem;color:var(--ink-500);">Send each judge their unique link or Access Code, or click <strong>Open Judge View</strong> to test their ballot directly.</p>
@@ -1107,7 +1108,7 @@
                 <div>
                     <span id="submittedModalBadge" style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--holly-700);">Synced to Main Dashboard!</span>
                     <h3 id="submittedModalTitle" style="margin:3px 0 0 0;font-size:1.15rem;font-weight:900;color:var(--pine-950);">Thank you, Judge!</h3>
-                    <p id="submittedModalSubtitle" style="margin:6px 0 0 0;font-size:0.86rem;color:var(--ink-700);">Your scores have been saved and synced to the RNJ Holiday Scoreboard.</p>
+                    <p id="submittedModalSubtitle" style="margin:6px 0 0 0;font-size:0.86rem;color:var(--ink-700);">Your scores have been saved and synced to the Online Scoring System.</p>
                 </div>
             </div>
             <div style="margin-top:16px;padding:14px;border-radius:12px;background:var(--gold-100);border:1px solid #e6c65c;">
@@ -1300,11 +1301,11 @@
                 <!-- Dedicated Official Judge Portal Hero Banner -->
                 <div id="judgePortalBanner" class="festive-hero-banner hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;">
                     <div style="display:flex;align-items:center;gap:16px;">
-                        <svg style="width:60px;height:60px;flex-shrink:0;"><use href="#rnj-holiday-crest"></use></svg>
+                        <svg style="width:60px;height:60px;flex-shrink:0;"><use href="#oss-brand-emblem"></use></svg>
                         <div>
                             <div style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:3px 10px;border-radius:999px;background:rgba(243,210,102,0.18);border:1px solid rgba(243,210,102,0.4);font-size:0.74rem;font-weight:800;color:var(--gold-400);">
                                 <i data-lucide="gavel" style="width:13px;height:13px;"></i>
-                                <span>RNJ Official Judging Portal</span>
+                                <span>Official Judging Portal</span>
                                 <span id="portalBannerAccessCode" class="font-mono" style="background:rgba(0,0,0,0.35);padding:1px 6px;border-radius:5px;color:#ffffff;"></span>
                             </div>
                             <h2 id="portalWelcomeHeading" class="font-display" style="margin:6px 0 4px;font-size:1.45rem;font-weight:900;color:#ffffff;">Welcome, Judge</h2>
@@ -1322,7 +1323,7 @@
                     <div style="display:flex;align-items:center;gap:12px;">
                         <i data-lucide="check-circle-2" style="width:22px;height:22px;color:var(--holly-700);flex-shrink:0;"></i>
                         <div>
-                            <strong style="font-size:0.9rem;color:#052e16;display:block;">Scores Submitted & Synced to RNJ Holiday Scoreboard!</strong>
+                            <strong style="font-size:0.9rem;color:#052e16;display:block;">Scores Submitted & Synced to Online Scoring System!</strong>
                             <span id="judgeSubmittedBannerDetail" style="font-size:0.78rem;color:var(--holly-700);">Your scores are live on the organizer scoreboard.</span>
                         </div>
                     </div>
@@ -1389,7 +1390,7 @@
                             <div>
                                 <div style="display:flex;align-items:center;gap:8px;">
                                     <span id="ballotStatusPill" class="badge badge-gold">Pending</span>
-                                    <span style="font-size:0.75rem;color:var(--ink-500);">RNJ Official Score Sheet</span>
+                                    <span style="font-size:0.75rem;color:var(--ink-500);">Official Score Sheet</span>
                                 </div>
                                 <h2 id="ballotGroupName" style="margin:6px 0 2px;font-size:1.25rem;font-weight:900;color:var(--pine-950);">Group Name</h2>
                                 <p id="ballotGroupSubtitle" class="card-subtitle">Group Description</p>
@@ -1437,10 +1438,10 @@
             <!-- Scoreboard Header & Export Actions -->
             <div class="card card-padded" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
                 <div style="display:flex;align-items:center;gap:14px;">
-                    <svg style="width:50px;height:50px;flex-shrink:0;"><use href="#rnj-holiday-crest"></use></svg>
+                    <svg style="width:50px;height:50px;flex-shrink:0;"><use href="#oss-brand-emblem"></use></svg>
                     <div>
-                        <span style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--crimson-600);">✦ RNJ Official Results & Live Analytics</span>
-                        <h1 id="scoreboardEventTitle" class="font-display" style="margin:2px 0;font-size:1.45rem;font-weight:900;color:var(--pine-950);">RNJ Grand Holiday Gala & Talent Showcase</h1>
+                        <span style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--crimson-600);">✦ Official Results & Live Analytics</span>
+                        <h1 id="scoreboardEventTitle" class="font-display" style="margin:2px 0;font-size:1.45rem;font-weight:900;color:var(--pine-950);">Grand Holiday Gala & Talent Showcase</h1>
                         <p id="scoreboardMetaSummary" class="card-subtitle">0 Groups • 0 Judges • 100 Max Points</p>
                     </div>
                 </div>
@@ -1518,7 +1519,7 @@
                 <div class="festive-hero-banner">
                     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid rgba(243,210,102,0.25);">
                         <div>
-                            <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold-400);">★ RNJ Grand Holiday Winners Podium ★</div>
+                            <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold-400);">★ Grand Holiday Winners Podium ★</div>
                             <h2 class="font-display" style="margin:3px 0;font-size:1.35rem;font-weight:900;color:#ffffff;">Championship Top 3 Reveal Stage</h2>
                             <p style="margin:0;font-size:0.8rem;color:rgba(255,253,248,0.82);">Winners stay hidden until unveiled. Reveal 3rd Place, 2nd Place, and 1st Place one by one!</p>
                         </div>
@@ -1603,7 +1604,7 @@
 
     <!-- Festive Footer -->
     <footer class="app-footer no-print">
-        <span class="font-display" style="font-weight:800;color:var(--gold-400);">✦ RNJ Holiday Scoreboard</span>
+        <span class="font-display" style="font-weight:800;color:var(--gold-400);">✦ Online Scoring System</span>
         <span style="margin:0 8px;opacity:0.5;">•</span>
         <span>Real-Time Event & Competition Scoring Board • Firebase Project: onlinescoring-336a5</span>
     </footer>
@@ -1616,10 +1617,10 @@
         // =====================================================================
         // 1. CONSTANTS, FIREBASE CONFIG & FESTIVE EFFECTS
         // =====================================================================
-        const STORAGE_KEY = 'rnj_holiday_scorepulse_state_v8';
+        const STORAGE_KEY = 'oss_holiday_scorepulse_state_v9';
         const CUSTOM_FB_STORAGE_KEY = 'scorepulse_custom_firebase_config';
         const HANDOFF_STORAGE_KEY = 'scorepulse_judge_handoff';
-        const SNOW_PREF_KEY = 'rnj_holiday_snow_enabled';
+        const SNOW_PREF_KEY = 'oss_holiday_snow_enabled';
 
         const USER_FIREBASE_CONFIG = {
             apiKey: "AIzaSyBDRouGQFfOa0Ig4Hnn6l2NxW7aAQ6HePk",
@@ -1643,176 +1644,25 @@
         let broadcastChannel = null;
         let activeChannelEventId = null;
 
+        // Track deleted judge IDs and local write-lock timestamp so stale Firestore snapshots
+        // or old ballot documents cannot resurrect deleted judges on refresh
+        let deletedJudgeIds = new Set();
+        let localWriteLockUntil = 0;
+
         let snowEnabled = localStorage.getItem(SNOW_PREF_KEY) !== 'false';
-
-        function renderSnowfallLayer() {
-            const overlay = document.getElementById('snowOverlay');
-            if (!overlay) return;
-            document.querySelectorAll('.snow-status-label').forEach(lbl => {
-                lbl.textContent = snowEnabled ? 'Snow: On' : 'Snow: Off';
-            });
-            if (!snowEnabled) {
-                overlay.innerHTML = '';
-                return;
-            }
-            if (overlay.children.length > 0) return;
-            const glyphs = ['❄', '✦', '•', '❅'];
-            const frag = document.createDocumentFragment();
-            for (let i = 0; i < 24; i++) {
-                const flake = document.createElement('span');
-                flake.className = 'snowflake';
-                flake.textContent = glyphs[i % glyphs.length];
-                const leftPct = (i * 4.2 + (i % 3) * 1.7) % 100;
-                const durationSec = 10 + (i % 7) * 2.1;
-                const delaySec = -(i * 0.9);
-                const sizePx = 11 + (i % 4) * 3;
-                flake.style.left = `${leftPct}vw`;
-                flake.style.fontSize = `${sizePx}px`;
-                flake.style.animationDuration = `${durationSec}s`;
-                flake.style.animationDelay = `${delaySec}s`;
-                frag.appendChild(flake);
-            }
-            overlay.appendChild(frag);
-        }
-
-        function toggleSnowfall() {
-            snowEnabled = !snowEnabled;
-            try { localStorage.setItem(SNOW_PREF_KEY, String(snowEnabled)); } catch (e) {}
-            renderSnowfallLayer();
-            showToast(snowEnabled ? 'Holiday snowfall enabled ❄️' : 'Holiday snowfall paused.');
-        }
-
-        function triggerHolidayCelebration(originEl) {
-            const icons = ['✦', '★', '❄️', '🎄', '✨'];
-            let originX = window.innerWidth / 2;
-            let originY = window.innerHeight / 3;
-            if (originEl && originEl.getBoundingClientRect) {
-                const rect = originEl.getBoundingClientRect();
-                originX = rect.left + rect.width / 2;
-                originY = rect.top + rect.height / 2;
-            }
-            for (let i = 0; i < 16; i++) {
-                const p = document.createElement('span');
-                p.className = 'burst-particle';
-                p.textContent = icons[i % icons.length];
-                p.style.left = `${originX}px`;
-                p.style.top = `${originY}px`;
-                p.style.color = i % 2 === 0 ? '#f3d266' : '#dc2626';
-                const angle = (Math.PI * 2 * i) / 16;
-                const dist = 65 + (i % 4) * 30;
-                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-                p.style.setProperty('--ty', `${Math.sin(angle) * dist - 25}px`);
-                document.body.appendChild(p);
-                setTimeout(() => p.remove(), 1150);
-            }
-        }
-
-        function refreshIcons() {
-            try {
-                if (typeof lucide !== 'undefined' && lucide.createIcons) {
-                    lucide.createIcons();
-                }
-            } catch (e) {}
-        }
-
-        function escapeHTML(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function flashBadge(badgeId) {
-            const el = document.getElementById(badgeId);
-            if (!el) return;
-            el.classList.remove('hidden');
-            clearTimeout(el._hideTimer);
-            el._hideTimer = setTimeout(() => el.classList.add('hidden'), 1800);
-        }
-
-        function generateEventId() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = 'EVT-';
-            for (let i = 0; i < 4; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return code;
-        }
-
-        function getJudgeAccessCode(eventId, judgeId) {
-            const cleanEvt = (eventId || 'EVT-0000').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-            const cleanJdg = (judgeId || 'J1').replace(/^jdg-/i, 'J').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-            return `${cleanEvt}-${cleanJdg}`;
-        }
-
-        function parseJudgeAccessCode(rawCode) {
-            const trimmed = (rawCode || '').trim();
-            if (!trimmed) return null;
-
+// ... existing code ... -->
             if (trimmed.includes('://') || trimmed.includes('event=') || trimmed.includes('#')) {
                 try {
-                    const normalized = trimmed.startsWith('http') ? trimmed : `https://rnj.local/${trimmed.replace(/^\/+/, '')}`;
+                    const normalized = trimmed.startsWith('http') ? trimmed : `https://oss.local/${trimmed.replace(/^\/+/, '')}`;
                     const urlObj = new URL(normalized);
                     const qEvt = urlObj.searchParams.get('event');
-                    const qJdg = urlObj.searchParams.get('judge');
-                    const hashStr = urlObj.hash.replace(/^#/, '');
-                    const hParams = new URLSearchParams(hashStr);
-                    const hEvt = hParams.get('event');
-                    const hJdg = hParams.get('judge');
-                    const payload = hParams.get('p') || urlObj.searchParams.get('p');
-
-                    if ((qEvt || hEvt) && (qJdg || hJdg)) {
-                        return {
-                            eventId: (qEvt || hEvt).toUpperCase(),
-                            judgeId: qJdg || hJdg,
-                            payloadStr: payload || null
-                        };
-                    }
-                } catch (e) {}
-            }
-
-            const match = trimmed.toUpperCase().match(/^EVT-?([A-Z0-9]{4})-(?:JDG-)?([A-Z0-9]+)$/);
-            if (match) {
-                const evtId = `EVT-${match[1]}`;
-                const jSuffix = match[2];
-                const jdgId = jSuffix.startsWith('J') && jSuffix.length > 1
-                    ? `jdg-${jSuffix.slice(1).toLowerCase()}`
-                    : `jdg-${jSuffix.toLowerCase()}`;
-                return { eventId: evtId, judgeId: jdgId, rawSuffix: jSuffix.toLowerCase() };
-            }
-            return null;
-        }
-
-        function encodePayload(obj) {
-            try {
-                const json = JSON.stringify(obj);
-                const bytes = new TextEncoder().encode(json);
-                let binary = '';
-                for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-            } catch (e) { return ''; }
-        }
-
-        function decodePayload(str) {
-            try {
-                let b64 = (str || '').replace(/-/g, '+').replace(/_/g, '/');
-                while (b64.length % 4) b64 += '=';
-                const binary = atob(b64);
-                const bytes = new Uint8Array(binary.length);
-                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-                return JSON.parse(new TextDecoder().decode(bytes));
-            } catch (e) { return null; }
-        }
-
+// ... existing code ... -->
         // =====================================================================
         // 2. INITIAL STATE & URL ROUTING (?event= & ?judge=)
         // =====================================================================
         const defaultSampleState = {
             eventId: generateEventId(),
-            eventTitle: 'RNJ Grand Holiday Gala & Talent Showcase',
+            eventTitle: 'Grand Holiday Gala & Talent Showcase',
             mechanics: [
                 { id: 'mech-1', name: 'Festive Creativity & Concept', maxPoints: 30, description: 'Originality, holiday spirit, and creative storytelling.' },
                 { id: 'mech-2', name: 'Technical Mastery & Execution', maxPoints: 30, description: 'Precision, coordination, and overall quality.' },
@@ -1827,7 +1677,7 @@
             ],
             judges: [
                 { id: 'jdg-1', name: 'Dr. Elena Vance', role: 'Executive Artistic Director' },
-                { id: 'jdg-2', name: 'Marcus Sterling', role: 'RNJ Guest Adjudicator' },
+                { id: 'jdg-2', name: 'Marcus Sterling', role: 'Guest Adjudicator' },
                 { id: 'jdg-3', name: 'Prof. Kenji Sato', role: 'Lead Production Judge' }
             ],
             scores: {
@@ -1853,66 +1703,28 @@
                 'jdg-2': { submitted: true, submittedAt: Date.now() - 1800000, updatedAt: Date.now() - 1800000 },
                 'jdg-3': { submitted: false, submittedAt: null, updatedAt: Date.now() - 600000 }
             },
+            deletedJudgeIds: [],
             revealedGroups: {},
             revealedPodium: { 1: false, 2: false, 3: false }
         };
-
-        function detectUrlEntry() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const hashStr = (window.location.hash || '').replace(/^#/, '');
-            const hashParams = new URLSearchParams(hashStr);
-
-            let eventId = urlParams.get('event') || hashParams.get('event');
-            let judgeId = urlParams.get('judge') || hashParams.get('judge');
-            let payloadStr = hashParams.get('p') || urlParams.get('p');
-
-            if ((!eventId || !judgeId) && window.name && window.name.startsWith('SCOREPULSE_JUDGE:')) {
-                try {
-                    const parsed = JSON.parse(window.name.slice('SCOREPULSE_JUDGE:'.length));
-                    if (parsed && parsed.eventId) {
-                        eventId = parsed.eventId;
-                        judgeId = parsed.judgeId || judgeId;
-                        payloadStr = parsed.payloadStr || payloadStr;
-                    }
-                } catch (e) {}
-            }
-
-            if (!eventId) {
-                try {
-                    const rawHandoff = localStorage.getItem(HANDOFF_STORAGE_KEY);
-                    if (rawHandoff) {
-                        const handoff = JSON.parse(rawHandoff);
-                        if (handoff && (Date.now() - handoff.ts) < 15000 && handoff.eventId) {
-                            eventId = handoff.eventId;
-                            judgeId = handoff.judgeId || judgeId;
-                            payloadStr = handoff.payloadStr || payloadStr;
-                            localStorage.removeItem(HANDOFF_STORAGE_KEY);
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            if (eventId) {
-                return {
-                    eventId: eventId.toUpperCase(),
-                    judgeId: judgeId || null,
-                    configPayload: payloadStr ? decodePayload(payloadStr) : null
-                };
-            }
-            return null;
-        }
-
-        const initialUrlEntry = detectUrlEntry();
-        let isJudgePortalMode = Boolean(initialUrlEntry && initialUrlEntry.judgeId);
-        let portalLockedJudgeId = isJudgePortalMode ? initialUrlEntry.judgeId : null;
-
+// ... existing code ... -->
         function ensureStateDefaults(st) {
             if (!st.eventId) st.eventId = generateEventId();
             if (!st.submissionMeta) st.submissionMeta = {};
             if (!st.scores) st.scores = {};
+            if (!Array.isArray(st.deletedJudgeIds)) st.deletedJudgeIds = [];
             if (!st.revealedGroups || typeof st.revealedGroups !== 'object') st.revealedGroups = {};
             if (!st.revealedPodium || typeof st.revealedPodium !== 'object') {
                 st.revealedPodium = { 1: false, 2: false, 3: false };
+            }
+            // Strip any judges marked as deleted so they never persist in state
+            if (st.deletedJudgeIds.length > 0 && Array.isArray(st.judges)) {
+                const delSet = new Set(st.deletedJudgeIds);
+                st.judges = st.judges.filter(j => !delSet.has(j.id));
+                st.deletedJudgeIds.forEach(dId => {
+                    delete st.scores[dId];
+                    delete st.submissionMeta[dId];
+                });
             }
             return st;
         }
@@ -1941,6 +1753,7 @@
                     baseState.mechanics = Array.isArray(configPayload.mechanics) ? configPayload.mechanics : [];
                     baseState.groups = Array.isArray(configPayload.groups) ? configPayload.groups : [];
                     baseState.judges = Array.isArray(configPayload.judges) ? configPayload.judges : [];
+                    baseState.deletedJudgeIds = [];
                     ensureStateDefaults(baseState);
                 } else if (baseState.eventId !== eventId) {
                     baseState = ensureStateDefaults({
@@ -1951,121 +1764,22 @@
                         judges: judgeId ? [{ id: judgeId, name: `Judge (${judgeId})`, role: '' }] : [],
                         scores: {},
                         submissionMeta: {},
+                        deletedJudgeIds: [],
                         revealedGroups: {},
                         revealedPodium: { 1: false, 2: false, 3: false }
                     });
                 }
             }
+            deletedJudgeIds = new Set(baseState.deletedJudgeIds || []);
             return baseState;
         }
-
-        let appState = loadInitialState();
-        let currentView = isJudgePortalMode ? 'judge' : 'setup';
-        let currentScoreboardTab = 'leaderboard';
-        let activeJudgeId = isJudgePortalMode ? portalLockedJudgeId : (appState.judges[0]?.id || null);
-        let activeGroupId = appState.groups[0]?.id || null;
-
-        // =====================================================================
-        // 3. TOAST & MODALS
-        // =====================================================================
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = `toast-item ${type === 'error' ? 'error' : ''}`;
-            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
-            const iconColor = type === 'error' ? '#fecaca' : '#f3d266';
-            toast.innerHTML = `<i data-lucide="${iconName}" style="width:16px;height:16px;flex-shrink:0;color:${iconColor};"></i><span>${escapeHTML(message)}</span>`;
-            container.appendChild(toast);
-            refreshIcons();
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 260);
-            }, 3400);
-        }
-
-        let confirmCallback = null;
-        function openConfirmModal(title, message, onProceed) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            confirmCallback = onProceed;
-            document.getElementById('confirmModal').classList.remove('hidden');
-            refreshIcons();
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            confirmCallback = null;
-        }
-
-        function copyTextToClipboard(text, successMessage) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMessage || 'Copied to clipboard!');
-            } catch (err) {
-                showToast('Unable to copy automatically. Please copy manually.', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // =====================================================================
-        // 4. FIREBASE FIRESTORE SYNC (NON-BLOCKING AUTH + SNAPSHOT LISTENERS)
-        // =====================================================================
-        function setSyncBadge(label, mode) {
-            const pill = document.getElementById('syncStatusPill');
-            const dot = document.getElementById('syncStatusDot');
-            const text = document.getElementById('syncStatusText');
-            if (!pill || !text) return;
-            text.textContent = label;
-            if (mode === 'syncing') {
-                pill.style.borderColor = '#f3d266';
-                pill.style.color = '#fef08a';
-                if (dot) dot.style.backgroundColor = '#facc15';
-            } else {
-                pill.style.borderColor = 'rgba(134, 239, 172, 0.45)';
-                pill.style.color = '#bbf7d0';
-                if (dot) dot.style.backgroundColor = '#4ade80';
-            }
-        }
-
-        function markSyncedNow() {
-            lastSyncedAtStr = new Date().toLocaleTimeString();
-            const projName = (getResolvedFirebaseConfig()?.config?.projectId) || 'onlinescoring-336a5';
-            setSyncBadge(`Firebase Live: ${projName} (${appState.eventId})`, 'live');
-            const diagSync = document.getElementById('fbDiagLastSync');
-            if (diagSync) diagSync.textContent = lastSyncedAtStr;
-        }
-
-        function getResolvedFirebaseConfig() {
-            try {
-                const rawCustom = localStorage.getItem(CUSTOM_FB_STORAGE_KEY);
-                if (rawCustom) {
-                    const parsed = JSON.parse(rawCustom);
-                    if (parsed && parsed.apiKey && parsed.projectId) {
-                        return { config: parsed, source: 'custom' };
-                    }
-                }
-            } catch (e) {}
-
-            if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey && USER_FIREBASE_CONFIG.projectId) {
-                return { config: USER_FIREBASE_CONFIG, source: 'onlinescoring-336a5' };
-            }
-            return null;
-        }
-
+// ... existing code ... -->
         async function syncEventConfigToCloud(immediate = false) {
             if (!cloudSyncEnabled || !db || !fbModules || !appState.eventId || isJudgePortalMode) return;
 
             const performWrite = async () => {
                 try {
+                    localWriteLockUntil = Date.now() + 2500;
                     setSyncBadge(`Syncing Firebase (${appState.eventId})...`, 'syncing');
                     const { doc, setDoc, serverTimestamp } = fbModules;
                     const eventPayload = {
@@ -2074,12 +1788,19 @@
                         mechanics: appState.mechanics,
                         groups: appState.groups,
                         judges: appState.judges,
+                        deletedJudgeIds: Array.from(deletedJudgeIds),
                         revealedGroups: appState.revealedGroups || {},
                         revealedPodium: appState.revealedPodium || { 1: false, 2: false, 3: false },
                         updatedAt: serverTimestamp()
                     };
+                    // Explicit full overwrite of event document (without merge) so deleted array items stay deleted
                     const rootEventRef = doc(db, 'scorepulse_events', appState.eventId);
-                    await setDoc(rootEventRef, eventPayload, { merge: true });
+                    await setDoc(rootEventRef, eventPayload);
+
+                    // Also mirror to public artifacts path for multi-device room compatibility
+                    const artifactEventRef = doc(db, 'artifacts', 'scorepulse-v1', 'public', 'data', 'scorepulse_events', appState.eventId);
+                    await setDoc(artifactEventRef, eventPayload);
+
                     markSyncedNow();
                 } catch (err) {
                     console.warn('Firebase event sync warning:', err);
@@ -2096,98 +1817,25 @@
             }
         }
 
-        function buildFirestoreBallotPayload(judgeId, isOfficialSubmit) {
-            const { serverTimestamp } = fbModules;
-            const judge = appState.judges.find(j => j.id === judgeId);
-            const rawJudgeScores = appState.scores?.[judgeId] || {};
-            const flatScores = {};
-            const flatRemarks = {};
-
-            Object.keys(rawJudgeScores).forEach(gId => {
-                const entry = rawJudgeScores[gId];
-                if (!entry) return;
-                if (entry.criteria && typeof entry.criteria === 'object') {
-                    flatScores[gId] = {};
-                    Object.keys(entry.criteria).forEach(mId => {
-                        const val = Number(entry.criteria[mId]);
-                        if (!isNaN(val)) flatScores[gId][mId] = val;
-                    });
-                }
-                if (typeof entry.remarks === 'string' && entry.remarks.trim() !== '') {
-                    flatRemarks[gId] = entry.remarks.trim();
-                }
-            });
-
-            const existingMeta = appState.submissionMeta?.[judgeId] || {};
-            const isSubmitted = isOfficialSubmit ? true : Boolean(existingMeta.submitted);
-
-            return {
-                eventId: appState.eventId,
-                judgeId: judgeId,
-                judgeName: judge ? judge.name : `Judge (${judgeId})`,
-                judgeRole: judge ? (judge.role || '') : '',
-                scores: flatScores,
-                remarks: flatRemarks,
-                status: isSubmitted ? 'submitted' : 'draft',
-                submittedAt: serverTimestamp(),
-                clientUpdatedAt: Date.now()
-            };
-        }
-
-        function parseFirestoreBallotIntoInternal(docData) {
-            const internalScores = {};
-            const scoresMap = docData.scores && typeof docData.scores === 'object' ? docData.scores : {};
-            const remarksMap = docData.remarks && typeof docData.remarks === 'object' ? docData.remarks : {};
-
-            const allGroupIds = new Set([...Object.keys(scoresMap), ...Object.keys(remarksMap)]);
-            allGroupIds.forEach(gId => {
-                internalScores[gId] = {
-                    criteria: scoresMap[gId] && typeof scoresMap[gId] === 'object' ? { ...scoresMap[gId] } : {},
-                    remarks: typeof remarksMap[gId] === 'string' ? remarksMap[gId] : ''
-                };
-            });
-
-            let submittedTs = docData.clientUpdatedAt || Date.now();
-            if (docData.submittedAt && typeof docData.submittedAt.toMillis === 'function') {
-                submittedTs = docData.submittedAt.toMillis();
-            } else if (typeof docData.submittedAt === 'number') {
-                submittedTs = docData.submittedAt;
-            }
-
-            return {
-                internalScores,
-                isSubmitted: docData.status === 'submitted' || Boolean(docData.submitted),
-                submittedTs
-            };
-        }
-
-        async function syncJudgeSubmissionToCloud(judgeId, isOfficialSubmit = false) {
-            if (!appState.eventId || !judgeId) return false;
-
-            const judge = appState.judges.find(j => j.id === judgeId);
-            const existingMeta = appState.submissionMeta?.[judgeId] || {};
-            const submittedFlag = isOfficialSubmit ? true : Boolean(existingMeta.submitted);
-            const submittedAt = isOfficialSubmit ? Date.now() : (existingMeta.submittedAt || Date.now());
-            const judgeScores = appState.scores?.[judgeId] || {};
-
+        async function deleteJudgeBallotFromCloud(judgeId) {
+            if (!appState.eventId || !judgeId) return;
             try {
-                const isolatedBallotKey = `scorepulse_ballot_${appState.eventId}_${judgeId}`;
-                const localPayload = {
-                    eventId: appState.eventId,
-                    judgeId,
-                    judgeName: judge ? judge.name : 'Judge',
-                    judgeRole: judge ? (judge.role || '') : '',
-                    internalScores: judgeScores,
-                    submitted: submittedFlag,
-                    submittedAt,
-                    updatedAt: Date.now()
-                };
-                localStorage.setItem(isolatedBallotKey, JSON.stringify(localPayload));
+                localStorage.removeItem(`scorepulse_ballot_${appState.eventId}_${judgeId}`);
                 if (broadcastChannel) {
-                    broadcastChannel.postMessage({ type: 'BALLOT_UPDATED', payload: localPayload });
+                    broadcastChannel.postMessage({ type: 'JUDGE_DELETED', judgeId });
                 }
             } catch (e) {}
 
+            if (!cloudSyncEnabled || !db || !fbModules) return;
+            try {
+                const { doc, deleteDoc } = fbModules;
+                await deleteDoc(doc(db, 'scorepulse_events', appState.eventId, 'ballots', judgeId));
+                await deleteDoc(doc(db, 'artifacts', 'scorepulse-v1', 'public', 'data', 'scorepulse_events', appState.eventId, 'ballots', judgeId));
+            } catch (err) {
+                console.warn('Firebase ballot delete warning:', err);
+            }
+        }
+// ... existing code ... -->
             if (!cloudSyncEnabled || !db || !fbModules) return false;
             setSyncBadge('Saving to Firebase...', 'syncing');
             try {
@@ -2195,6 +1843,8 @@
                 const payload = buildFirestoreBallotPayload(judgeId, isOfficialSubmit);
                 const rootBallotRef = doc(db, 'scorepulse_events', appState.eventId, 'ballots', judgeId);
                 await setDoc(rootBallotRef, payload, { merge: true });
+                const artifactBallotRef = doc(db, 'artifacts', 'scorepulse-v1', 'public', 'data', 'scorepulse_events', appState.eventId, 'ballots', judgeId);
+                await setDoc(artifactBallotRef, payload, { merge: true });
                 markSyncedNow();
                 return true;
             } catch (err) {
@@ -2208,76 +1858,46 @@
             if (!data || !data.judgeId) return false;
             if (data.eventId && data.eventId !== appState.eventId) return false;
 
+            // Ignore incoming ballots for judges that the organizer explicitly deleted
+            if (deletedJudgeIds.has(data.judgeId) || (appState.deletedJudgeIds || []).includes(data.judgeId)) {
+                return false;
+            }
+
             let internalScores = {};
             let isSubmitted = false;
             let submittedTs = Date.now();
-
-            if (data.internalScores && typeof data.internalScores === 'object') {
-                internalScores = data.internalScores;
-                isSubmitted = Boolean(data.submitted);
-                submittedTs = data.submittedAt || data.updatedAt || Date.now();
-            } else {
-                const parsed = parseFirestoreBallotIntoInternal(data);
-                internalScores = parsed.internalScores;
-                isSubmitted = parsed.isSubmitted;
-                submittedTs = parsed.submittedTs;
-            }
-
-            if (isJudgePortalMode && data.judgeId === portalLockedJudgeId) {
-                const localHasScores = Object.keys(appState.scores?.[data.judgeId] || {}).length > 0;
-                if (!localHasScores && Object.keys(internalScores).length > 0) {
-                    appState.scores[data.judgeId] = internalScores;
-                }
-                if (isSubmitted) {
-                    if (!appState.submissionMeta) appState.submissionMeta = {};
-                    appState.submissionMeta[data.judgeId] = {
-                        submitted: true,
-                        submittedAt: submittedTs,
-                        updatedAt: submittedTs
-                    };
-                }
-                return true;
-            }
-
-            const prevMeta = appState.submissionMeta?.[data.judgeId] || {};
-            const prevUpdated = prevMeta.updatedAt || 0;
-            const newlySubmitted = isSubmitted && (!prevMeta.submitted || submittedTs > prevUpdated);
-
+// ... existing code ... -->
             if (!appState.judges.some(j => j.id === data.judgeId) && data.judgeName) {
-                appState.judges.push({
-                    id: data.judgeId,
-                    name: data.judgeName,
-                    role: data.judgeRole || ''
-                });
+                // Only auto-restore a judge from an incoming ballot if the organizer has judges configured or is receiving a live submission,
+                // and never if the judge was deleted
+                if (!deletedJudgeIds.has(data.judgeId)) {
+                    appState.judges.push({
+                        id: data.judgeId,
+                        name: data.judgeName,
+                        role: data.judgeRole || ''
+                    });
+                }
             }
 
             appState.scores[data.judgeId] = internalScores;
-            if (!appState.submissionMeta) appState.submissionMeta = {};
-            appState.submissionMeta[data.judgeId] = {
-                submitted: isSubmitted,
-                submittedAt: submittedTs,
-                updatedAt: submittedTs
-            };
-
-            if (notifyOrganizer && !isJudgePortalMode && newlySubmitted) {
-                const jObj = appState.judges.find(j => j.id === data.judgeId);
-                const jName = jObj ? jObj.name : (data.judgeName || 'A judge');
-                showToast(`${jName} just submitted their official ballot!`);
-            }
-
-            return true;
-        }
-
-        function setupLocalTabSync(targetEventId) {
-            if (!targetEventId) return;
-            if (activeChannelEventId !== targetEventId) {
-                if (broadcastChannel) broadcastChannel.close();
-                activeChannelEventId = targetEventId;
-                if (typeof BroadcastChannel !== 'undefined') {
-                    broadcastChannel = new BroadcastChannel(`scorepulse_${targetEventId}`);
+// ... existing code ... -->
                     broadcastChannel.onmessage = (event) => {
                         const msg = event.data;
                         if (!msg) return;
+                        if (msg.type === 'JUDGE_DELETED' && msg.judgeId) {
+                            deletedJudgeIds.add(msg.judgeId);
+                            appState.deletedJudgeIds = Array.from(deletedJudgeIds);
+                            appState.judges = appState.judges.filter(j => j.id !== msg.judgeId);
+                            delete appState.scores[msg.judgeId];
+                            if (appState.submissionMeta) delete appState.submissionMeta[msg.judgeId];
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                            syncSelections();
+                            updateHeaderSummaryOnly();
+                            if (currentView === 'setup') renderJudgesList();
+                            if (currentView === 'judge') renderJudgeView();
+                            if (currentView === 'scoreboard') renderScoreboardView();
+                            return;
+                        }
                         if (msg.type === 'BALLOT_UPDATED' && msg.payload) {
                             if (applyIncomingJudgeBallot(msg.payload, true)) {
                                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -2319,11 +1939,17 @@
                 if (initialSnap.exists()) {
                     const remote = initialSnap.data();
                     if (isJudgePortalMode || (initialUrlEntry && initialUrlEntry.eventId === targetEventId)) {
+                        if (Array.isArray(remote.deletedJudgeIds)) {
+                            remote.deletedJudgeIds.forEach(id => deletedJudgeIds.add(id));
+                            appState.deletedJudgeIds = Array.from(deletedJudgeIds);
+                        }
                         appState.eventId = remote.eventId || targetEventId;
                         appState.eventTitle = remote.eventTitle || appState.eventTitle;
                         if (Array.isArray(remote.mechanics)) appState.mechanics = remote.mechanics;
                         if (Array.isArray(remote.groups)) appState.groups = remote.groups;
-                        if (Array.isArray(remote.judges)) appState.judges = remote.judges;
+                        if (Array.isArray(remote.judges)) {
+                            appState.judges = remote.judges.filter(j => !deletedJudgeIds.has(j.id));
+                        }
                         if (remote.revealedGroups) appState.revealedGroups = remote.revealedGroups;
                         if (remote.revealedPodium) appState.revealedPodium = remote.revealedPodium;
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -2339,13 +1965,21 @@
 
             unsubscribeConfig = onSnapshot(configDocRef, (snap) => {
                 if (!snap.exists()) return;
+                // Prevent in-flight snapshots from overwriting a recent local edit/deletion
+                if (Date.now() < localWriteLockUntil) return;
                 const remote = snap.data();
+                if (Array.isArray(remote.deletedJudgeIds)) {
+                    remote.deletedJudgeIds.forEach(id => deletedJudgeIds.add(id));
+                    appState.deletedJudgeIds = Array.from(deletedJudgeIds);
+                }
                 if (isJudgePortalMode) {
                     appState.eventId = remote.eventId || targetEventId;
                     appState.eventTitle = remote.eventTitle || appState.eventTitle;
                     if (Array.isArray(remote.mechanics)) appState.mechanics = remote.mechanics;
                     if (Array.isArray(remote.groups)) appState.groups = remote.groups;
-                    if (Array.isArray(remote.judges)) appState.judges = remote.judges;
+                    if (Array.isArray(remote.judges)) {
+                        appState.judges = remote.judges.filter(j => !deletedJudgeIds.has(j.id));
+                    }
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                     syncSelections();
                     applyPortalChromeVisibility();
@@ -2358,6 +1992,7 @@
             let initialBallotsLoaded = false;
             const ballotsCol = collection(db, 'scorepulse_events', targetEventId, 'ballots');
             unsubscribeBallots = onSnapshot(ballotsCol, (snapshot) => {
+                if (Date.now() < localWriteLockUntil) return;
                 let hasUpdates = false;
                 snapshot.forEach((docSnap) => {
                     const data = docSnap.data();
@@ -2378,48 +2013,7 @@
                 }
             });
         }
-
-        async function manualSyncNow() {
-            if (!cloudSyncEnabled || !db || !fbModules || !appState.eventId) {
-                showToast('Local Sync active. Click the sync pill to check Firebase settings.');
-                return;
-            }
-            setSyncBadge('Syncing Now...', 'syncing');
-            try {
-                const { collection, getDocs } = fbModules;
-                const ballotsCol = collection(db, 'scorepulse_events', appState.eventId, 'ballots');
-                const snap = await getDocs(ballotsCol);
-                snap.forEach((docSnap) => {
-                    applyIncomingJudgeBallot({ judgeId: docSnap.id, ...docSnap.data() }, false);
-                });
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                syncSelections();
-                updateHeaderSummaryOnly();
-                if (currentView === 'scoreboard') renderScoreboardView();
-                markSyncedNow();
-                showToast('Synced latest judge scores from Firebase!');
-            } catch (err) {
-                setSyncBadge(`Local Sync Ready (${appState.eventId})`, 'live');
-                showToast('Could not reach Firebase right now.', 'error');
-            }
-        }
-
-        async function initFirebaseCloud() {
-            setupLocalTabSync(appState.eventId);
-            const resolved = getResolvedFirebaseConfig();
-            if (!resolved) {
-                setSyncBadge(`Local Sync Ready (${appState.eventId})`, 'live');
-                return;
-            }
-
-            try {
-                setSyncBadge('Connecting Firebase...', 'syncing');
-                const [appMod, authMod, fsMod] = await Promise.all([
-                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-                ]);
-
+// ... existing code ... -->
                 fbModules = {
                     initializeApp: appMod.initializeApp,
                     getApps: appMod.getApps,
@@ -2431,119 +2025,27 @@
                     setDoc: fsMod.setDoc,
                     getDoc: fsMod.getDoc,
                     getDocs: fsMod.getDocs,
+                    deleteDoc: fsMod.deleteDoc,
                     onSnapshot: fsMod.onSnapshot,
                     collection: fsMod.collection,
                     serverTimestamp: fsMod.serverTimestamp
                 };
-
-                if (fbModules.getApps().length > 0) {
-                    for (const existingApp of fbModules.getApps()) {
-                        await fbModules.deleteApp(existingApp);
-                    }
-                }
-
-                firebaseApp = fbModules.initializeApp(resolved.config);
-                auth = fbModules.getAuth(firebaseApp);
-                db = fbModules.getFirestore(firebaseApp);
-
-                // Non-blocking Auth: gracefully continue to Firestore even if anonymous auth is disabled
-                fbModules.signInAnonymously(auth).catch(() => {});
-
-                cloudSyncEnabled = true;
-                markSyncedNow();
-                updateFirebaseDiagUI(`Connected (${resolved.config.projectId})`, 'Firebase Live Sync Active');
-
-                await subscribeToCloudEventRoom(appState.eventId);
-                if (!isJudgePortalMode && !(initialUrlEntry && initialUrlEntry.eventId === appState.eventId)) {
-                    await syncEventConfigToCloud(true);
-                }
-            } catch (err) {
-                console.warn('Firebase fallback to local sync:', err);
-                cloudSyncEnabled = false;
-                setSyncBadge(`Local Sync Ready (${appState.eventId})`, 'live');
-                updateFirebaseDiagUI(`Fallback to Local Sync (${err.message})`, 'Local Sync Ready');
-            }
-        }
-
-        function updateFirebaseDiagUI(desc, stateLabel) {
-            const descEl = document.getElementById('firebaseModalStatusDesc');
-            const stateEl = document.getElementById('fbDiagState');
-            const roomEl = document.getElementById('fbDiagRoom');
-            const syncEl = document.getElementById('fbDiagLastSync');
-            if (descEl) descEl.textContent = desc;
-            if (stateEl) stateEl.textContent = stateLabel;
-            if (roomEl) roomEl.textContent = appState.eventId;
-            if (syncEl) syncEl.textContent = lastSyncedAtStr;
-        }
-
-        function openFirebaseConfigModal() {
-            const rawCustom = localStorage.getItem(CUSTOM_FB_STORAGE_KEY) || '';
-            document.getElementById('customFirebaseConfigInput').value = rawCustom;
-            document.getElementById('fbDiagRoom').textContent = appState.eventId;
-            document.getElementById('fbDiagLastSync').textContent = lastSyncedAtStr;
-            document.getElementById('firebaseConfigModal').classList.remove('hidden');
-            refreshIcons();
-        }
-
-        function closeFirebaseConfigModal() {
-            document.getElementById('firebaseConfigModal').classList.add('hidden');
-        }
-
-        async function saveCustomFirebaseConfig() {
-            const raw = document.getElementById('customFirebaseConfigInput').value.trim();
-            if (!raw) {
-                showToast('Please paste a valid Firebase config JSON object.', 'error');
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                if (!parsed.apiKey || !parsed.projectId) {
-                    showToast('Config JSON must include "apiKey" and "projectId".', 'error');
-                    return;
-                }
-                localStorage.setItem(CUSTOM_FB_STORAGE_KEY, JSON.stringify(parsed));
-                closeFirebaseConfigModal();
-                await initFirebaseCloud();
-                showToast('Connected to custom Firebase project!');
-            } catch (e) {
-                showToast('Invalid JSON format.', 'error');
-            }
-        }
-
-        async function clearCustomFirebaseConfig() {
-            localStorage.removeItem(CUSTOM_FB_STORAGE_KEY);
-            document.getElementById('customFirebaseConfigInput').value = '';
-            closeFirebaseConfigModal();
-            await initFirebaseCloud();
-            showToast('Reverted to default onlinescoring-336a5 project.');
-        }
-
+// ... existing code ... -->
         function updateHeaderSummaryOnly() {
             const titleEl = document.getElementById('headerEventTitle');
-            if (titleEl) titleEl.textContent = appState.eventTitle || 'RNJ Holiday Scoreboard';
+            if (titleEl) titleEl.textContent = appState.eventTitle || 'Online Scoring System';
 
             const printTitleEl = document.getElementById('printEventTitle');
-            if (printTitleEl) printTitleEl.textContent = appState.eventTitle || 'RNJ Holiday Scoreboard';
+            if (printTitleEl) printTitleEl.textContent = appState.eventTitle || 'Online Scoring System';
 
             const roomPill = document.getElementById('setupEventIdPill');
-            if (roomPill) roomPill.textContent = `Room: ${appState.eventId}`;
-
-            const totalGroups = appState.groups.length;
-            const totalJudges = appState.judges.length;
-            let completedPairs = 0;
-            appState.judges.forEach(j => {
-                appState.groups.forEach(g => {
-                    if (isGroupScoredByJudge(j.id, g.id)) completedPairs++;
-                });
-            });
-            const badgeEl = document.getElementById('navJudgeBadge');
-            if (badgeEl) badgeEl.textContent = `${completedPairs}/${totalGroups * totalJudges}`;
-        }
-
+// ... existing code ... -->
         function saveState(pushConfigToCloud = true) {
+            appState.deletedJudgeIds = Array.from(deletedJudgeIds);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
             updateHeaderSummaryOnly();
             if (pushConfigToCloud && !isJudgePortalMode) {
+                localWriteLockUntil = Date.now() + 2500;
                 try {
                     const cfgPayload = {
                         eventId: appState.eventId,
@@ -2551,6 +2053,7 @@
                         mechanics: appState.mechanics,
                         groups: appState.groups,
                         judges: appState.judges,
+                        deletedJudgeIds: appState.deletedJudgeIds,
                         updatedAt: Date.now()
                     };
                     localStorage.setItem(`scorepulse_config_${appState.eventId}`, JSON.stringify(cfgPayload));
@@ -2561,344 +2064,12 @@
                 syncEventConfigToCloud(false);
             }
         }
-
-        // =====================================================================
-        // 5. NAVIGATION & SETUP RENDERERS
-        // =====================================================================
-        function switchView(viewName) {
-            if (isJudgePortalMode && viewName !== 'judge') viewName = 'judge';
-            currentView = viewName;
-
-            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
-            const target = document.getElementById(`view-${viewName}`);
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-            const activeBtn = document.getElementById(`nav-${viewName}`);
-            if (activeBtn) activeBtn.classList.add('active');
-
-            if (viewName === 'setup') renderSetupView();
-            if (viewName === 'judge') renderJudgeView();
-            if (viewName === 'scoreboard') renderScoreboardView();
-            refreshIcons();
-        }
-
-        function switchScoreboardTab(tabName) {
-            currentScoreboardTab = tabName;
-            document.querySelectorAll('.sb-tab-btn').forEach(btn => {
-                btn.classList.remove('btn-crimson');
-                btn.classList.add('btn-ivory');
-            });
-            const activeBtn = document.getElementById(`sb-tab-${tabName}`);
-            if (activeBtn) {
-                activeBtn.classList.add('btn-crimson');
-                activeBtn.classList.remove('btn-ivory');
-            }
-
-            ['leaderboard', 'per-group', 'per-mechanic'].forEach(panel => {
-                const el = document.getElementById(`sb-panel-${panel}`);
-                if (el) el.classList.toggle('hidden', panel !== tabName);
-            });
-        }
-
-        function getTotalMaxPoints() {
-            return appState.mechanics.reduce((sum, m) => sum + (parseFloat(m.maxPoints) || 0), 0);
-        }
-
-        function renderMechanicsList() {
-            const totalMax = getTotalMaxPoints();
-            const badge = document.getElementById('totalMaxPointsBadge');
-            const badgeText = document.getElementById('totalMaxPointsText');
-            if (badgeText) badgeText.textContent = `Total Max Points: ${totalMax} pts`;
-            if (badge) {
-                badge.className = totalMax === 100 ? 'badge badge-holly' : 'badge badge-gold';
-                badge.style.padding = '7px 14px';
-                badge.style.fontSize = '0.84rem';
-            }
-
-            const mechListEl = document.getElementById('mechanicsList');
-            if (!mechListEl) return;
-            if (appState.mechanics.length === 0) {
-                mechListEl.innerHTML = `<div style="padding:32px;text-align:center;font-size:0.86rem;color:var(--ink-500);">No scoring mechanics defined yet. Use the form above to add your first judging criterion.</div>`;
-            } else {
-                mechListEl.innerHTML = appState.mechanics.map((m, index) => {
-                    const weightPct = totalMax > 0 ? Math.round((m.maxPoints / totalMax) * 100) : 0;
-                    return `
-                        <div class="list-row">
-                            <div style="display:flex;align-items:flex-start;gap:12px;">
-                                <span class="index-chip">#${index + 1}</span>
-                                <div>
-                                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                                        <strong style="font-size:0.95rem;color:var(--pine-950);">${escapeHTML(m.name)}</strong>
-                                        <span class="badge badge-gold">${m.maxPoints} pts (${weightPct}%)</span>
-                                    </div>
-                                    ${m.description ? `<p style="margin:3px 0 0 0;font-size:0.82rem;color:var(--ink-500);">${escapeHTML(m.description)}</p>` : ''}
-                                </div>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <button type="button" data-action="edit-mechanic" data-id="${m.id}" class="btn-icon" title="Edit Criterion">
-                                    <i data-lucide="pencil" style="width:16px;height:16px;"></i>
-                                </button>
-                                <button type="button" data-action="delete-mechanic" data-id="${m.id}" class="btn-icon danger" title="Delete Criterion">
-                                    <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            refreshIcons();
-        }
-
-        function renderGroupsList() {
-            const countEl = document.getElementById('groupCountBadge');
-            if (countEl) countEl.textContent = `${appState.groups.length} Group${appState.groups.length === 1 ? '' : 's'}`;
-
-            const groupsListEl = document.getElementById('groupsList');
-            if (!groupsListEl) return;
-            if (appState.groups.length === 0) {
-                groupsListEl.innerHTML = `<div style="padding:32px;text-align:center;font-size:0.86rem;color:var(--ink-500);">No groups added yet.</div>`;
-            } else {
-                groupsListEl.innerHTML = appState.groups.map((g, idx) => `
-                    <div class="list-row">
-                        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                            <span class="index-chip" style="background:var(--holly-100);color:var(--holly-700);border:1px solid #86efac;">${idx + 1}</span>
-                            <div style="min-width:0;">
-                                <strong style="display:block;font-size:0.9rem;color:var(--pine-950);">${escapeHTML(g.name)}</strong>
-                                ${g.subtitle ? `<span style="display:block;font-size:0.78rem;color:var(--ink-500);">${escapeHTML(g.subtitle)}</span>` : ''}
-                            </div>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:4px;">
-                            <button type="button" data-action="edit-group" data-id="${g.id}" class="btn-icon" title="Edit Group">
-                                <i data-lucide="pencil" style="width:16px;height:16px;"></i>
-                            </button>
-                            <button type="button" data-action="delete-group" data-id="${g.id}" class="btn-icon danger" title="Delete Group">
-                                <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-            refreshIcons();
-        }
-
-        function renderJudgesList() {
-            const countEl = document.getElementById('judgeCountBadge');
-            if (countEl) countEl.textContent = `${appState.judges.length} Judge${appState.judges.length === 1 ? '' : 's'}`;
-
-            const judgesListEl = document.getElementById('judgesList');
-            if (!judgesListEl) return;
-            if (appState.judges.length === 0) {
-                judgesListEl.innerHTML = `<div style="padding:32px;text-align:center;font-size:0.86rem;color:var(--ink-500);">No judges added yet.</div>`;
-            } else {
-                judgesListEl.innerHTML = appState.judges.map((j) => {
-                    const meta = appState.submissionMeta?.[j.id];
-                    const isSubmitted = Boolean(meta?.submitted);
-                    const accessCode = getJudgeAccessCode(appState.eventId, j.id);
-                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
-                    const statusPill = isSubmitted
-                        ? `<span class="badge badge-holly">Submitted</span>`
-                        : `<span class="badge badge-muted">${scoredCount}/${appState.groups.length} scored</span>`;
-
-                    return `
-                        <div class="list-row">
-                            <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-                                <div class="avatar-chip">${escapeHTML(j.name.charAt(0).toUpperCase())}</div>
-                                <div style="min-width:0;">
-                                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                                        <strong style="font-size:0.9rem;color:var(--pine-950);">${escapeHTML(j.name)}</strong>
-                                        <span class="badge badge-gold font-mono">${accessCode}</span>
-                                        ${statusPill}
-                                    </div>
-                                    ${j.role ? `<span style="display:block;font-size:0.78rem;color:var(--ink-500);">${escapeHTML(j.role)}</span>` : ''}
-                                </div>
-                            </div>
-                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
-                                <button type="button" data-action="copy-judge-link" data-id="${j.id}" class="btn btn-sm btn-ivory">Link</button>
-                                <button type="button" data-action="copy-judge-code" data-id="${j.id}" class="btn btn-sm btn-ivory">Code</button>
-                                <button type="button" data-action="open-judge-portal-direct" data-id="${j.id}" class="btn btn-sm btn-pine">Open Judge View</button>
-                                <button type="button" data-action="edit-judge" data-id="${j.id}" class="btn-icon" title="Edit Judge"><i data-lucide="pencil" style="width:15px;height:15px;"></i></button>
-                                <button type="button" data-action="delete-judge" data-id="${j.id}" class="btn-icon danger" title="Delete Judge"><i data-lucide="trash-2" style="width:15px;height:15px;"></i></button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            refreshIcons();
-        }
-
-        function renderSetupView() {
-            const titleInput = document.getElementById('eventTitleInput');
-            if (titleInput && document.activeElement !== titleInput) {
-                titleInput.value = appState.eventTitle || '';
-            }
-            updateHeaderSummaryOnly();
-            renderMechanicsList();
-            renderGroupsList();
-            renderJudgesList();
-        }
-
-        // =====================================================================
-        // 6. SETUP CRUD HANDLERS
-        // =====================================================================
-        function handleMechanicSubmit(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('mechName');
-            const maxInput = document.getElementById('mechMax');
-            const descInput = document.getElementById('mechDesc');
-            const editId = document.getElementById('editMechanicId').value;
-
-            const name = nameInput.value.trim();
-            const maxPoints = parseFloat(maxInput.value);
-            const description = descInput.value.trim();
-
-            if (!name || isNaN(maxPoints) || maxPoints <= 0) {
-                showToast('Please enter a valid criterion name and positive max points.', 'error');
-                nameInput.focus();
-                return;
-            }
-
-            if (editId) {
-                const idx = appState.mechanics.findIndex(m => m.id === editId);
-                if (idx !== -1) appState.mechanics[idx] = { ...appState.mechanics[idx], name, maxPoints, description };
-                showToast('Criterion updated!');
-                cancelEditMechanic(false);
-            } else {
-                const newId = 'mech-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-                appState.mechanics.push({ id: newId, name, maxPoints, description });
-                showToast(`Added "${name}" (${maxPoints} pts)`);
-                flashBadge('mechSavedBadge');
-                nameInput.value = '';
-                maxInput.value = '';
-                descInput.value = '';
-            }
-
-            saveState(true);
-            renderMechanicsList();
-            nameInput.focus();
-        }
-
-        function editMechanic(id) {
-            const mech = appState.mechanics.find(m => m.id === id);
-            if (!mech) return;
-            document.getElementById('editMechanicId').value = mech.id;
-            document.getElementById('mechName').value = mech.name;
-            document.getElementById('mechMax').value = mech.maxPoints;
-            document.getElementById('mechDesc').value = mech.description || '';
-            document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="check" style="width:16px;height:16px;color:var(--gold-400);"></i><span>Update</span>`;
-            document.getElementById('mechCancelEditBtn').classList.remove('hidden');
-            refreshIcons();
-            document.getElementById('mechName').focus();
-        }
-
-        function cancelEditMechanic(refocus = true) {
-            document.getElementById('editMechanicId').value = '';
-            document.getElementById('mechName').value = '';
-            document.getElementById('mechMax').value = '';
-            document.getElementById('mechDesc').value = '';
-            document.getElementById('mechSubmitBtn').innerHTML = `<i data-lucide="plus" style="width:16px;height:16px;color:var(--gold-400);"></i><span>Add</span>`;
-            document.getElementById('mechCancelEditBtn').classList.add('hidden');
-            refreshIcons();
-            if (refocus) document.getElementById('mechName').focus();
-        }
-
-        function deleteMechanic(id) {
-            openConfirmModal('Delete Scoring Criterion?', 'Removing this criterion will also remove scores recorded under it.', () => {
-                appState.mechanics = appState.mechanics.filter(m => m.id !== id);
-                Object.keys(appState.scores).forEach(jId => {
-                    Object.keys(appState.scores[jId] || {}).forEach(gId => {
-                        if (appState.scores[jId][gId]?.criteria) delete appState.scores[jId][gId].criteria[id];
-                    });
-                });
-                if (document.getElementById('editMechanicId').value === id) cancelEditMechanic(false);
-                saveState(true);
-                renderMechanicsList();
-                showToast('Criterion deleted.');
-            });
-        }
-
-        function handleGroupSubmit(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('groupName');
-            const subInput = document.getElementById('groupSubtitle');
-            const editId = document.getElementById('editGroupId').value;
-
-            const name = nameInput.value.trim();
-            const subtitle = subInput.value.trim();
-            if (!name) return;
-
-            if (editId) {
-                const idx = appState.groups.findIndex(g => g.id === editId);
-                if (idx !== -1) appState.groups[idx] = { ...appState.groups[idx], name, subtitle };
-                showToast('Group updated!');
-                cancelEditGroup(false);
-            } else {
-                const newId = 'grp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-                appState.groups.push({ id: newId, name, subtitle });
-                if (!activeGroupId) activeGroupId = newId;
-                showToast(`Added group "${name}"`);
-                flashBadge('groupSavedBadge');
-                nameInput.value = '';
-                subInput.value = '';
-            }
-
-            saveState(true);
-            renderGroupsList();
-            nameInput.focus();
-        }
-
-        function editGroup(id) {
-            const grp = appState.groups.find(g => g.id === id);
-            if (!grp) return;
-            document.getElementById('editGroupId').value = grp.id;
-            document.getElementById('groupName').value = grp.name;
-            document.getElementById('groupSubtitle').value = grp.subtitle || '';
-            document.getElementById('groupSubmitBtn').textContent = 'Save';
-            document.getElementById('groupCancelEditBtn').classList.remove('hidden');
-            document.getElementById('groupName').focus();
-        }
-
-        function cancelEditGroup(refocus = true) {
-            document.getElementById('editGroupId').value = '';
-            document.getElementById('groupName').value = '';
-            document.getElementById('groupSubtitle').value = '';
-            document.getElementById('groupSubmitBtn').textContent = 'Add';
-            document.getElementById('groupCancelEditBtn').classList.add('hidden');
-            if (refocus) document.getElementById('groupName').focus();
-        }
-
-        function deleteGroup(id) {
-            openConfirmModal('Delete Participating Group?', 'All judge scores assigned to this group will be permanently removed.', () => {
-                appState.groups = appState.groups.filter(g => g.id !== id);
-                Object.keys(appState.scores).forEach(jId => { if (appState.scores[jId]) delete appState.scores[jId][id]; });
-                if (appState.revealedGroups) delete appState.revealedGroups[id];
-                if (activeGroupId === id) activeGroupId = appState.groups[0]?.id || null;
-                if (document.getElementById('editGroupId').value === id) cancelEditGroup(false);
-                saveState(true);
-                renderGroupsList();
-                showToast('Group deleted.');
-            });
-        }
-
-        function handleJudgeSubmit(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('judgeName');
-            const roleInput = document.getElementById('judgeRole');
-            const editId = document.getElementById('editJudgeId').value;
-
-            const name = nameInput.value.trim();
-            const role = roleInput.value.trim();
-            if (!name) return;
-
-            if (editId) {
-                const idx = appState.judges.findIndex(j => j.id === editId);
-                if (idx !== -1) appState.judges[idx] = { ...appState.judges[idx], name, role };
-                showToast('Judge updated!');
-                cancelEditJudge(false);
+// ... existing code ... -->
             } else {
                 let nextNum = appState.judges.length + 1;
-                while (appState.judges.some(j => j.id === `jdg-${nextNum}`)) nextNum++;
+                while (appState.judges.some(j => j.id === `jdg-${nextNum}`) || deletedJudgeIds.has(`jdg-${nextNum}`)) nextNum++;
                 const newId = `jdg-${nextNum}`;
+                deletedJudgeIds.delete(newId);
                 appState.judges.push({ id: newId, name, role });
                 if (!activeJudgeId) activeJudgeId = newId;
                 showToast(`Added judge "${name}" (${getJudgeAccessCode(appState.eventId, newId)})`);
@@ -2911,91 +2082,34 @@
             renderJudgesList();
             nameInput.focus();
         }
-
-        function editJudge(id) {
-            const jdg = appState.judges.find(j => j.id === id);
-            if (!jdg) return;
-            document.getElementById('editJudgeId').value = jdg.id;
-            document.getElementById('judgeName').value = jdg.name;
-            document.getElementById('judgeRole').value = jdg.role || '';
-            document.getElementById('judgeSubmitBtn').textContent = 'Save';
-            document.getElementById('judgeCancelEditBtn').classList.remove('hidden');
-            document.getElementById('judgeName').focus();
-        }
-
-        function cancelEditJudge(refocus = true) {
-            document.getElementById('editJudgeId').value = '';
-            document.getElementById('judgeName').value = '';
-            document.getElementById('judgeRole').value = '';
-            document.getElementById('judgeSubmitBtn').textContent = 'Add';
-            document.getElementById('judgeCancelEditBtn').classList.add('hidden');
-            if (refocus) document.getElementById('judgeName').focus();
-        }
-
+// ... existing code ... -->
         function deleteJudge(id) {
-            openConfirmModal('Remove Judge?', 'All scores submitted by this judge will be permanently deleted.', () => {
+            openConfirmModal('Remove Judge?', 'All scores submitted by this judge will be permanently deleted.', async () => {
+                // Record deleted judge ID so no stale snapshot or ballot doc can resurrect this judge
+                deletedJudgeIds.add(id);
+                appState.deletedJudgeIds = Array.from(deletedJudgeIds);
+                localWriteLockUntil = Date.now() + 3000;
+
                 appState.judges = appState.judges.filter(j => j.id !== id);
                 delete appState.scores[id];
                 if (appState.submissionMeta) delete appState.submissionMeta[id];
                 if (activeJudgeId === id) activeJudgeId = appState.judges[0]?.id || null;
                 if (document.getElementById('editJudgeId').value === id) cancelEditJudge(false);
-                saveState(true);
+
+                // Persist immediately to localStorage and force immediate cloud overwrite + ballot deletion
+                saveState(false);
                 renderJudgesList();
-                showToast('Judge removed.');
+                await deleteJudgeBallotFromCloud(id);
+                await syncEventConfigToCloud(true);
+                showToast('Judge permanently removed.');
             });
         }
-
-        // =====================================================================
-        // 7. SHARE LINKS & JUDGE PORTAL ROUTING
-        // =====================================================================
-        function buildJudgeShareLink(judgeId) {
-            const configPayload = {
-                eventId: appState.eventId,
-                eventTitle: appState.eventTitle,
-                mechanics: appState.mechanics,
-                groups: appState.groups,
-                judges: appState.judges
-            };
-            const encodedConfig = encodePayload(configPayload);
-            let baseUrl = window.location.href.split('#')[0].split('?')[0];
-            if (!baseUrl || baseUrl === 'about:srcdoc' || baseUrl.startsWith('blob:')) {
-                baseUrl = 'https://rjalandoni.github.io/scoring_board.html';
-            }
-            const params = new URLSearchParams({ event: appState.eventId, judge: judgeId });
-            return `${baseUrl}?${params.toString()}#event=${encodeURIComponent(appState.eventId)}&judge=${encodeURIComponent(judgeId)}&p=${encodedConfig}`;
-        }
-
-        function generateBackupSubmissionCode(judgeId) {
-            const judge = appState.judges.find(j => j.id === judgeId);
-            return `SPBALLOT:${encodePayload({
-                v: 1,
-                eventId: appState.eventId,
-                judgeId: judgeId,
-                judgeName: judge ? judge.name : 'Judge',
-                judgeRole: judge ? (judge.role || '') : '',
-                submittedAt: Date.now(),
-                scores: appState.scores[judgeId] || {}
-            })}`;
-        }
-
-        function copyJudgeShareLink(judgeId) {
-            if (!judgeId) return;
-            const judge = appState.judges.find(j => j.id === judgeId);
-            copyTextToClipboard(buildJudgeShareLink(judgeId), `Copied link for ${judge ? judge.name : 'Judge'}!`);
-        }
-
-        function copyJudgeAccessCode(judgeId) {
-            if (!judgeId) return;
-            const code = getJudgeAccessCode(appState.eventId, judgeId);
-            const judge = appState.judges.find(j => j.id === judgeId);
-            copyTextToClipboard(code, `Copied Access Code (${code}) for ${judge ? judge.name : 'Judge'}!`);
-        }
-
+// ... existing code ... -->
         function copySingleJudgeInvite(judgeId) {
             const j = appState.judges.find(x => x.id === judgeId);
             if (!j) return;
             const code = getJudgeAccessCode(appState.eventId, j.id);
-            const msg = `RNJ Holiday Scoreboard Invite — "${appState.eventTitle}"\nJudge: ${j.name}\nAccess Code: ${code}\nDirect Link: ${buildJudgeShareLink(j.id)}`;
+            const msg = `Online Scoring System Invite — "${appState.eventTitle}"\nJudge: ${j.name}\nAccess Code: ${code}\nDirect Link: ${buildJudgeShareLink(j.id)}`;
             copyTextToClipboard(msg, `Copied full invite message for ${j.name}!`);
         }
 
@@ -3008,7 +2122,7 @@
                 const code = getJudgeAccessCode(appState.eventId, j.id);
                 return `• ${j.name}${j.role ? ` (${j.role})` : ''} — Access Code: ${code}\n  Link: ${buildJudgeShareLink(j.id)}`;
             });
-            const fullText = `RNJ Holiday Scoreboard — Judging Links & Access Codes\nEvent: "${appState.eventTitle}" (Room: ${appState.eventId})\n\n${blocks.join('\n\n')}`;
+            const fullText = `Online Scoring System — Judging Links & Access Codes\nEvent: "${appState.eventTitle}" (Room: ${appState.eventId})\n\n${blocks.join('\n\n')}`;
             copyTextToClipboard(fullText, 'Copied all judge links & access codes!');
         }
 
@@ -3021,633 +2135,27 @@
             applyPortalChromeVisibility();
             switchView('judge');
             const judge = appState.judges.find(j => j.id === judgeId);
-            showToast(`Opened RNJ Official Judge Portal for ${judge ? judge.name : judgeId}`);
+            showToast(`Opened Official Judge Portal for ${judge ? judge.name : judgeId}`);
         }
-
-        function exitJudgePortalMode() {
-            isJudgePortalMode = false;
-            portalLockedJudgeId = null;
-            try {
-                const cleanUrl = window.location.href.split('#')[0].split('?')[0];
-                if (cleanUrl && !cleanUrl.startsWith('about:')) {
-                    window.history.replaceState({}, document.title, cleanUrl);
-                }
-            } catch (e) {}
-            applyPortalChromeVisibility();
-            switchView('setup');
-            showToast('Returned to Main Organizer Dashboard');
-        }
-
-        function openJudgeAccessModal() {
-            document.getElementById('judgeAccessInput').value = '';
-            document.getElementById('judgeAccessModal').classList.remove('hidden');
-            refreshIcons();
-            setTimeout(() => document.getElementById('judgeAccessInput').focus(), 40);
-        }
-
-        function closeJudgeAccessModal() {
-            document.getElementById('judgeAccessModal').classList.add('hidden');
-        }
-
-        async function handleJudgeAccessSubmit(e) {
-            e.preventDefault();
-            const raw = document.getElementById('judgeAccessInput').value.trim();
-            const parsed = parseJudgeAccessCode(raw);
-            if (!parsed || !parsed.eventId || !parsed.judgeId) {
-                showToast('Invalid Access Code or Link. Expected format like EVT84A2-J1.', 'error');
-                return;
-            }
-
-            if (parsed.payloadStr) {
-                const cfg = decodePayload(parsed.payloadStr);
-                if (cfg && cfg.eventId === parsed.eventId) {
-                    appState.eventId = cfg.eventId;
-                    appState.eventTitle = cfg.eventTitle || appState.eventTitle;
-                    appState.mechanics = cfg.mechanics || [];
-                    appState.groups = cfg.groups || [];
-                    appState.judges = cfg.judges || [];
-                }
-            } else if (appState.eventId !== parsed.eventId) {
-                appState.eventId = parsed.eventId;
-                appState.eventTitle = `Event Room ${parsed.eventId}`;
-                appState.mechanics = [];
-                appState.groups = [];
-                appState.judges = [];
-                appState.scores = {};
-                appState.submissionMeta = {};
-            }
-
-            if (cloudSyncEnabled && db && fbModules) {
-                try {
-                    const { doc, getDoc } = fbModules;
-                    const snap = await getDoc(doc(db, 'scorepulse_events', parsed.eventId));
-                    if (snap.exists()) {
-                        const remote = snap.data();
-                        appState.eventId = remote.eventId || parsed.eventId;
-                        appState.eventTitle = remote.eventTitle || appState.eventTitle;
-                        if (Array.isArray(remote.mechanics)) appState.mechanics = remote.mechanics;
-                        if (Array.isArray(remote.groups)) appState.groups = remote.groups;
-                        if (Array.isArray(remote.judges)) appState.judges = remote.judges;
-                    }
-                } catch (err) {}
-            }
-
-            let matchedJudge = appState.judges.find(j => j.id.toLowerCase() === parsed.judgeId.toLowerCase());
-            if (!matchedJudge && parsed.rawSuffix) {
-                matchedJudge = appState.judges.find(j => getJudgeAccessCode(appState.eventId, j.id).endsWith(`-${parsed.rawSuffix.toUpperCase()}`));
-            }
-            const resolvedJudgeId = matchedJudge ? matchedJudge.id : parsed.judgeId;
-            if (!matchedJudge) {
-                appState.judges.push({ id: resolvedJudgeId, name: `Judge (${resolvedJudgeId})`, role: '' });
-            }
-
-            isJudgePortalMode = true;
-            portalLockedJudgeId = resolvedJudgeId;
-            activeJudgeId = resolvedJudgeId;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-
-            await subscribeToCloudEventRoom(appState.eventId);
-            closeJudgeAccessModal();
-            applyPortalChromeVisibility();
-            switchView('judge');
-            showToast(`Welcome, ${matchedJudge ? matchedJudge.name : resolvedJudgeId}!`);
-        }
-
-        function applyPortalChromeVisibility() {
-            const mainNavWrapper = document.getElementById('mainNavWrapper');
-            const portalHeaderBar = document.getElementById('judgePortalHeaderBar');
-            const portalBanner = document.getElementById('judgePortalBanner');
-            const activeJudgeSelect = document.getElementById('activeJudgeSelect');
-            const activeJudgeLockedName = document.getElementById('activeJudgeLockedName');
-            const organizerShareActions = document.getElementById('organizerJudgeShareActions');
-            const warningSetupBtn = document.getElementById('warningGoSetupBtn');
-
-            if (isJudgePortalMode) {
-                mainNavWrapper.classList.add('hidden');
-                portalHeaderBar.classList.remove('hidden');
-                portalBanner.classList.remove('hidden');
-
-                activeJudgeSelect.classList.add('hidden');
-                activeJudgeLockedName.classList.remove('hidden');
-                organizerShareActions.classList.add('hidden');
-                if (warningSetupBtn) warningSetupBtn.classList.add('hidden');
-
-                const judge = appState.judges.find(j => j.id === portalLockedJudgeId);
-                const jName = judge ? judge.name : (portalLockedJudgeId || 'Judge');
-                const jCode = getJudgeAccessCode(appState.eventId, portalLockedJudgeId);
-                document.getElementById('portalHeaderJudgeName').textContent = jName;
-                document.getElementById('portalWelcomeHeading').textContent = `Welcome, ${jName}`;
-                document.getElementById('portalBannerAccessCode').textContent = `Code: ${jCode}`;
-                activeJudgeLockedName.textContent = jName;
-            } else {
-                mainNavWrapper.classList.remove('hidden');
-                portalHeaderBar.classList.add('hidden');
-                portalBanner.classList.add('hidden');
-
-                activeJudgeSelect.classList.remove('hidden');
-                activeJudgeLockedName.classList.add('hidden');
-                organizerShareActions.classList.remove('hidden');
-                if (warningSetupBtn) warningSetupBtn.classList.remove('hidden');
-            }
-        }
-
-        function openShareLinksModal() {
-            document.getElementById('modalEventIdBadge').textContent = `Room: ${appState.eventId}`;
-            const body = document.getElementById('shareLinksModalBody');
-
-            if (appState.judges.length === 0) {
-                body.innerHTML = `<div style="padding:32px;text-align:center;font-size:0.86rem;color:var(--ink-500);">No judges added yet. Add judges in <strong>1. Setup & Mechanics</strong> first.</div>`;
-            } else {
-                body.innerHTML = appState.judges.map(j => {
-                    const link = buildJudgeShareLink(j.id);
-                    const accessCode = getJudgeAccessCode(appState.eventId, j.id);
-                    const meta = appState.submissionMeta?.[j.id];
-                    const isSubmitted = Boolean(meta?.submitted);
-                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
-                    const statusBadge = isSubmitted
-                        ? `<span class="badge badge-holly">Submitted (${scoredCount}/${appState.groups.length})</span>`
-                        : `<span class="badge badge-gold">Pending (${scoredCount}/${appState.groups.length})</span>`;
-
-                    return `
-                        <div style="padding:14px 16px;border-radius:14px;border:1px solid var(--border-warm);background:rgba(254,247,220,0.45);display:flex;flex-direction:column;gap:10px;">
-                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-                                <div style="display:flex;align-items:center;gap:10px;">
-                                    <div class="avatar-chip">${escapeHTML(j.name.charAt(0).toUpperCase())}</div>
-                                    <div>
-                                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
-                                            <strong style="font-size:0.92rem;color:var(--pine-950);">${escapeHTML(j.name)}</strong>
-                                            <span class="badge badge-gold font-mono">Code: ${accessCode}</span>
-                                            ${statusBadge}
-                                        </div>
-                                        ${j.role ? `<span style="display:block;font-size:0.78rem;color:var(--ink-500);">${escapeHTML(j.role)}</span>` : ''}
-                                    </div>
-                                </div>
-                                <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                                    <button type="button" data-action="copy-judge-link" data-id="${j.id}" class="btn btn-sm btn-crimson">Copy Link</button>
-                                    <button type="button" data-action="copy-judge-code" data-id="${j.id}" class="btn btn-sm btn-ivory">Copy Code</button>
-                                    <button type="button" data-action="copy-judge-invite" data-id="${j.id}" class="btn btn-sm btn-ivory">Copy Invite</button>
-                                    <button type="button" data-action="open-judge-portal-direct" data-id="${j.id}" class="btn btn-sm btn-pine">Open Judge View</button>
-                                </div>
-                            </div>
-                            <input type="text" readonly value="${escapeHTML(link)}" class="input-control font-mono" style="font-size:0.74rem;padding:6px 10px;color:var(--ink-500);">
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            document.getElementById('shareLinksModal').classList.remove('hidden');
-            refreshIcons();
-        }
-
-        function closeShareLinksModal() {
-            document.getElementById('shareLinksModal').classList.add('hidden');
-        }
-
-        function openImportBallotModal() {
-            document.getElementById('importBallotInput').value = '';
-            document.getElementById('importBallotModal').classList.remove('hidden');
-            refreshIcons();
-        }
-
-        function closeImportBallotModal() {
-            document.getElementById('importBallotModal').classList.add('hidden');
-        }
-
-        async function processImportedBallotFromModal() {
-            const raw = document.getElementById('importBallotInput').value.trim();
-            let encoded = '';
-            if (raw.startsWith('SPBALLOT:')) encoded = raw.slice('SPBALLOT:'.length).trim();
-            else if (raw.includes('ballot=')) {
-                const match = raw.match(/ballot=([A-Za-z0-9\-_]+)/);
-                if (match) encoded = match[1];
-            }
-            if (!encoded) {
-                showToast('Invalid ballot format. Paste the SPBALLOT receipt code.', 'error');
-                return;
-            }
-            const ballotData = decodePayload(encoded);
-            if (!ballotData || !ballotData.judgeId || !ballotData.scores) {
-                showToast('Could not decode backup ballot data.', 'error');
-                return;
-            }
-
-            let targetJudge = appState.judges.find(j => j.id === ballotData.judgeId);
-            if (!targetJudge) {
-                targetJudge = { id: ballotData.judgeId, name: ballotData.judgeName || 'Imported Judge', role: ballotData.judgeRole || '' };
-                appState.judges.push(targetJudge);
-            }
-            appState.scores[targetJudge.id] = ballotData.scores;
-            if (!appState.submissionMeta) appState.submissionMeta = {};
-            appState.submissionMeta[targetJudge.id] = { submitted: true, submittedAt: ballotData.submittedAt || Date.now(), updatedAt: Date.now() };
-
-            saveState(true);
-            await syncJudgeSubmissionToCloud(targetJudge.id, true);
-            syncSelections();
-            if (currentView === 'scoreboard') renderScoreboardView();
-            closeImportBallotModal();
-            showToast(`Merged official ballot from ${targetJudge.name}!`);
-        }
-
-        function copyBackupSubmissionCode() {
-            copyTextToClipboard(generateBackupSubmissionCode(activeJudgeId), 'Backup submission receipt copied!');
-        }
-
-        function closeJudgeSubmittedModal() {
-            document.getElementById('judgeSubmittedModal').classList.add('hidden');
-        }
-
-        // =====================================================================
-        // 8. JUDGES SCORING WORKSPACE
-        // =====================================================================
-        function isGroupScoredByJudge(judgeId, groupId) {
-            const entry = appState.scores[judgeId]?.[groupId];
-            if (!entry || !entry.criteria) return false;
-            return appState.mechanics.some(m => entry.criteria[m.id] !== undefined && entry.criteria[m.id] !== '');
-        }
-
-        function getJudgeGroupTotal(judgeId, groupId) {
-            const entry = appState.scores[judgeId]?.[groupId];
-            if (!entry || !entry.criteria) return 0;
-            return appState.mechanics.reduce((sum, m) => {
-                const val = parseFloat(entry.criteria[m.id]);
-                return sum + (isNaN(val) ? 0 : val);
-            }, 0);
-        }
-
-        function updateLiveBallotTotal() {
-            let sum = 0;
-            document.querySelectorAll('.ballot-score-input').forEach(inp => {
-                const v = parseFloat(inp.value);
-                if (!isNaN(v)) sum += v;
-            });
-            const liveEl = document.getElementById('ballotLiveTotal');
-            if (liveEl) liveEl.textContent = Number.isInteger(sum) ? sum : sum.toFixed(1);
-        }
-
-        function validateAndStoreCurrentBallot() {
-            if (!activeJudgeId || !activeGroupId) return false;
-            const criteriaScores = {};
-            let hasInvalid = false;
-
-            appState.mechanics.forEach(m => {
-                const inp = document.getElementById(`input-mech-${m.id}`);
-                if (!inp) return;
-                const raw = inp.value.trim();
-                if (raw !== '') {
-                    const num = parseFloat(raw);
-                    if (isNaN(num) || num < 0 || num > m.maxPoints) {
-                        hasInvalid = true;
-                        inp.style.borderColor = '#dc2626';
-                    } else {
-                        inp.style.borderColor = '#cbbba0';
-                        criteriaScores[m.id] = num;
-                    }
-                }
-            });
-
-            if (hasInvalid) {
-                showToast('Please ensure all scores are within 0 and the criterion max points.', 'error');
-                return false;
-            }
-
-            const remarks = document.getElementById('ballotRemarks').value.trim();
-            if (!appState.scores[activeJudgeId]) appState.scores[activeJudgeId] = {};
-
-            if (Object.keys(criteriaScores).length === 0 && !remarks) {
-                delete appState.scores[activeJudgeId][activeGroupId];
-            } else {
-                appState.scores[activeJudgeId][activeGroupId] = { criteria: criteriaScores, remarks };
-            }
-            return true;
-        }
-
-        async function handleSaveGroupScoreSubmit(e) {
-            e.preventDefault();
-            if (!validateAndStoreCurrentBallot()) return;
-            saveState(false);
-            await syncJudgeSubmissionToCloud(activeJudgeId, false);
-            renderJudgeView();
-            const grp = appState.groups.find(g => g.id === activeGroupId);
-            showToast(`Scores saved for ${grp?.name || 'Group'}!`);
-        }
-
-        async function submitOfficialJudgeBallot() {
-            if (!activeJudgeId) return;
-            let currentHasValues = false;
-            document.querySelectorAll('.ballot-score-input').forEach(inp => { if (inp.value !== '') currentHasValues = true; });
-            if (currentHasValues && !validateAndStoreCurrentBallot()) return;
-
-            const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(activeJudgeId, g.id)).length;
-            if (scoredCount === 0) {
-                showToast('Please score at least one group before submitting your official ballot.', 'error');
-                return;
-            }
-
-            const now = Date.now();
-            if (!appState.submissionMeta) appState.submissionMeta = {};
-            appState.submissionMeta[activeJudgeId] = { submitted: true, submittedAt: now, updatedAt: now };
-
-            saveState(false);
-            const synced = await syncJudgeSubmissionToCloud(activeJudgeId, true);
-            renderJudgeView();
-
-            const judge = appState.judges.find(j => j.id === activeJudgeId);
-            const judgeName = judge ? judge.name : 'Judge';
-            const backupCode = generateBackupSubmissionCode(activeJudgeId);
-            const timeStr = new Date(now).toLocaleTimeString();
-
+// ... existing code ... -->
             const banner = document.getElementById('judgeSubmittedSuccessBanner');
             if (banner && isJudgePortalMode) {
                 banner.classList.remove('hidden');
                 document.getElementById('judgeSubmittedBannerDetail').textContent = synced
                     ? `Submitted at ${timeStr} (${scoredCount} of ${appState.groups.length} groups) and synced live to Firebase.`
-                    : `Saved & synced at ${timeStr} (${scoredCount} of ${appState.groups.length} groups) to RNJ Scoreboard.`;
+                    : `Saved & synced at ${timeStr} (${scoredCount} of ${appState.groups.length} groups) to Online Scoring System.`;
             }
 
             triggerHolidayCelebration();
-            showToast(synced ? 'Saved to Firebase & Synced to RNJ Scoreboard!' : 'Scores Submitted & Synced!');
+            showToast(synced ? 'Saved to Firebase & Synced to Online Scoring System!' : 'Scores Submitted & Synced!');
 
             document.getElementById('submittedModalTitle').textContent = `Thank you, ${judgeName}!`;
-            document.getElementById('submittedModalSubtitle').textContent = `Your scores (${scoredCount} of ${appState.groups.length} groups) were recorded at ${timeStr} and synced to the RNJ Holiday Scoreboard.`;
+            document.getElementById('submittedModalSubtitle').textContent = `Your scores (${scoredCount} of ${appState.groups.length} groups) were recorded at ${timeStr} and synced to the Online Scoring System.`;
             document.getElementById('backupSubmissionField').value = backupCode;
             document.getElementById('judgeSubmittedModal').classList.remove('hidden');
             refreshIcons();
         }
-
-        function clearCurrentBallot() {
-            if (!activeJudgeId || !activeGroupId) return;
-            if (appState.scores[activeJudgeId]) delete appState.scores[activeJudgeId][activeGroupId];
-            saveState(false);
-            syncJudgeSubmissionToCloud(activeJudgeId, false);
-            renderJudgeView();
-            showToast('Cleared score for this group.');
-        }
-
-        function renderJudgeView() {
-            applyPortalChromeVisibility();
-            const isReady = appState.mechanics.length > 0 && appState.groups.length > 0 && appState.judges.length > 0;
-            const warningEl = document.getElementById('judgeEmptyWarning');
-            const workspaceEl = document.getElementById('judgeScoringWorkspace');
-
-            if (!isReady) {
-                warningEl.classList.remove('hidden');
-                workspaceEl.classList.add('hidden');
-                refreshIcons();
-                return;
-            }
-
-            warningEl.classList.add('hidden');
-            workspaceEl.classList.remove('hidden');
-
-            if (isJudgePortalMode && portalLockedJudgeId) activeJudgeId = portalLockedJudgeId;
-            else if (!activeJudgeId || !appState.judges.some(j => j.id === activeJudgeId)) activeJudgeId = appState.judges[0].id;
-            if (!activeGroupId || !appState.groups.some(g => g.id === activeGroupId)) activeGroupId = appState.groups[0].id;
-
-            const judgeSelect = document.getElementById('activeJudgeSelect');
-            judgeSelect.innerHTML = appState.judges.map(j =>
-                `<option value="${j.id}" ${j.id === activeJudgeId ? 'selected' : ''}>${escapeHTML(j.name)}</option>`
-            ).join('');
-
-            const activeJudge = appState.judges.find(j => j.id === activeJudgeId);
-            const roleBadge = document.getElementById('activeJudgeRoleBadge');
-            if (activeJudge?.role) {
-                roleBadge.textContent = activeJudge.role;
-                roleBadge.classList.remove('hidden');
-            } else {
-                roleBadge.classList.add('hidden');
-            }
-
-            const subMeta = appState.submissionMeta?.[activeJudgeId];
-            const subPill = document.getElementById('activeJudgeSubmissionStatusPill');
-            if (subMeta?.submitted) {
-                subPill.textContent = 'Submitted';
-                subPill.className = 'badge badge-holly';
-            } else {
-                subPill.textContent = 'Draft (Not Submitted)';
-                subPill.className = 'badge badge-gold';
-            }
-
-            const totalGroups = appState.groups.length;
-            const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(activeJudgeId, g.id)).length;
-            const pct = totalGroups > 0 ? Math.round((scoredCount / totalGroups) * 100) : 0;
-            document.getElementById('judgeProgressText').textContent = `${scoredCount} of ${totalGroups} Groups Scored`;
-            document.getElementById('judgeProgressBar').style.width = `${pct}%`;
-
-            const totalMax = getTotalMaxPoints();
-
-            document.getElementById('judgeGroupSelectorList').innerHTML = appState.groups.map(g => {
-                const isSelected = g.id === activeGroupId;
-                const scored = isGroupScoredByJudge(activeJudgeId, g.id);
-                const gTotal = getJudgeGroupTotal(activeJudgeId, g.id);
-                return `
-                    <div data-action="select-judge-group" data-id="${g.id}"
-                        style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;border-left:4px solid ${isSelected ? 'var(--crimson-600)' : 'transparent'};background:${isSelected ? 'rgba(212,175,55,0.14)' : 'transparent'};">
-                        <div style="min-width:0;">
-                            <strong style="display:block;font-size:0.9rem;color:var(--pine-950);">${escapeHTML(g.name)}</strong>
-                            ${g.subtitle ? `<span style="display:block;font-size:0.76rem;color:var(--ink-500);">${escapeHTML(g.subtitle)}</span>` : ''}
-                        </div>
-                        <span class="badge ${scored ? 'badge-holly' : 'badge-muted'}">
-                            ${scored ? `${gTotal}/${totalMax}` : 'Pending'}
-                        </span>
-                    </div>
-                `;
-            }).join('');
-
-            const activeGroup = appState.groups.find(g => g.id === activeGroupId);
-            const isScored = isGroupScoredByJudge(activeJudgeId, activeGroupId);
-            const statusPill = document.getElementById('ballotStatusPill');
-            statusPill.textContent = isScored ? 'Scored' : 'Pending';
-            statusPill.className = isScored ? 'badge badge-holly' : 'badge badge-gold';
-
-            document.getElementById('ballotGroupName').textContent = activeGroup.name;
-            document.getElementById('ballotGroupSubtitle').textContent = activeGroup.subtitle || 'Enter scores per criterion below';
-            document.getElementById('ballotMaxTotal').textContent = `/ ${totalMax}`;
-
-            const existingEntry = appState.scores[activeJudgeId]?.[activeGroupId] || { criteria: {}, remarks: '' };
-            document.getElementById('ballotRemarks').value = existingEntry.remarks || '';
-
-            document.getElementById('ballotCriteriaInputs').innerHTML = appState.mechanics.map((m, idx) => {
-                const currentVal = existingEntry.criteria?.[m.id] !== undefined ? existingEntry.criteria[m.id] : '';
-                return `
-                    <div style="padding:15px 18px;border-radius:14px;border:1px solid var(--border-warm);background:#ffffff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
-                        <div style="flex:1;min-width:210px;">
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <span class="badge badge-gold">#${idx + 1}</span>
-                                <label for="input-mech-${m.id}" style="font-weight:800;font-size:0.94rem;color:var(--pine-950);">${escapeHTML(m.name)}</label>
-                            </div>
-                            ${m.description ? `<p style="margin:4px 0 0 0;font-size:0.78rem;color:var(--ink-500);">${escapeHTML(m.description)}</p>` : ''}
-                        </div>
-                        <div style="display:flex;align-items:center;gap:12px;">
-                            <input type="range" min="0" max="${m.maxPoints}" step="0.5"
-                                data-mech-slider="${m.id}"
-                                value="${currentVal !== '' ? currentVal : 0}"
-                                style="width:120px;accent-color:#c41e3a;cursor:pointer;">
-                            <div style="display:flex;align-items:center;border:1px solid #cbbba0;border-radius:10px;background:var(--ivory-50);padding:0 10px;">
-                                <input type="number" id="input-mech-${m.id}"
-                                    data-mech-input="${m.id}"
-                                    min="0" max="${m.maxPoints}" step="any"
-                                    value="${currentVal}"
-                                    placeholder="0"
-                                    class="ballot-score-input"
-                                    style="width:62px;padding:8px 4px;border:none;background:transparent;text-align:right;font-weight:900;font-size:1rem;color:var(--pine-950);outline:none;">
-                                <span style="font-size:0.78rem;font-weight:700;color:var(--ink-500);">/ ${m.maxPoints}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            updateLiveBallotTotal();
-            refreshIcons();
-        }
-
-        // =====================================================================
-        // 9. SCOREBOARD, PODIUM REVEALS & HIDDEN-BY-DEFAULT RESULTS
-        // =====================================================================
-        function isGroupRevealed(groupId) {
-            return Boolean(appState.revealedGroups && appState.revealedGroups[groupId]);
-        }
-
-        function isPodiumRankRevealed(rankNum) {
-            return Boolean(appState.revealedPodium && appState.revealedPodium[rankNum]);
-        }
-
-        function revealPodiumRank(rankNum, triggerEl) {
-            if (!appState.revealedPodium) appState.revealedPodium = { 1: false, 2: false, 3: false };
-            const nextState = !appState.revealedPodium[rankNum];
-            appState.revealedPodium[rankNum] = nextState;
-
-            if (nextState) {
-                const { rankedStats } = computeAnalytics();
-                const winnerStat = rankedStats[rankNum - 1];
-                if (winnerStat) {
-                    if (!appState.revealedGroups) appState.revealedGroups = {};
-                    appState.revealedGroups[winnerStat.group.id] = true;
-                }
-                triggerHolidayCelebration(triggerEl);
-                const ordinal = rankNum === 1 ? '1st Place Champion' : rankNum === 2 ? '2nd Place' : '3rd Place';
-                showToast(`🎉 Unveiled ${ordinal}${winnerStat ? `: ${winnerStat.group.name}` : ''}!`);
-            }
-
-            saveState(true);
-            renderScoreboardView();
-        }
-
-        function setAllPodiumRevealed(revealAll, triggerEl) {
-            appState.revealedPodium = { 1: Boolean(revealAll), 2: Boolean(revealAll), 3: Boolean(revealAll) };
-            if (revealAll) {
-                const { rankedStats } = computeAnalytics();
-                if (!appState.revealedGroups) appState.revealedGroups = {};
-                rankedStats.slice(0, 3).forEach(st => { appState.revealedGroups[st.group.id] = true; });
-                triggerHolidayCelebration(triggerEl);
-                showToast('★ All Top 3 Holiday Podium Winners Revealed! ★');
-            } else {
-                showToast('Podium winners hidden.');
-            }
-            saveState(true);
-            renderScoreboardView();
-        }
-
-        function toggleGroupScoreReveal(groupId, triggerEl) {
-            if (!groupId) return;
-            if (!appState.revealedGroups) appState.revealedGroups = {};
-            const nextState = !appState.revealedGroups[groupId];
-            appState.revealedGroups[groupId] = nextState;
-            if (nextState) triggerHolidayCelebration(triggerEl);
-            saveState(true);
-            renderScoreboardView();
-            const grp = appState.groups.find(g => g.id === groupId);
-            if (grp) showToast(nextState ? `Score Revealed for ${grp.name}!` : `Score Hidden for ${grp.name}.`);
-        }
-
-        function setAllGroupsRevealed(revealAll, triggerEl) {
-            if (!appState.revealedGroups) appState.revealedGroups = {};
-            appState.groups.forEach(g => { appState.revealedGroups[g.id] = Boolean(revealAll); });
-            if (revealAll) triggerHolidayCelebration(triggerEl);
-            saveState(true);
-            renderScoreboardView();
-            showToast(revealAll ? 'All team scores revealed!' : 'All team scores hidden.');
-        }
-
-        function computeAnalytics() {
-            const totalMax = getTotalMaxPoints();
-            const rawStats = appState.groups.map(group => {
-                let cumulativeTotal = 0;
-                let judgesWhoScoredCount = 0;
-
-                const judgeBreakdown = appState.judges.map(judge => {
-                    const scored = isGroupScoredByJudge(judge.id, group.id);
-                    const total = scored ? getJudgeGroupTotal(judge.id, group.id) : null;
-                    const remarks = appState.scores[judge.id]?.[group.id]?.remarks || '';
-                    if (scored) {
-                        cumulativeTotal += total;
-                        judgesWhoScoredCount++;
-                    }
-                    return { judge, scored, total, remarks };
-                });
-
-                const averageScore = judgesWhoScoredCount > 0 ? (cumulativeTotal / judgesWhoScoredCount) : 0;
-                const percentage = totalMax > 0 ? (averageScore / totalMax) * 100 : 0;
-
-                const mechanicBreakdown = appState.mechanics.map(mech => {
-                    let mechSum = 0;
-                    let mechCount = 0;
-                    const perJudgeMech = appState.judges.map(judge => {
-                        const rawVal = appState.scores[judge.id]?.[group.id]?.criteria?.[mech.id];
-                        const hasVal = rawVal !== undefined && rawVal !== '';
-                        const numVal = hasVal ? parseFloat(rawVal) : null;
-                        if (hasVal && !isNaN(numVal)) {
-                            mechSum += numVal;
-                            mechCount++;
-                        }
-                        return { judge, score: numVal };
-                    });
-                    return {
-                        mechanic: mech,
-                        average: mechCount > 0 ? (mechSum / mechCount) : 0,
-                        sum: mechSum,
-                        count: mechCount,
-                        perJudge: perJudgeMech
-                    };
-                });
-
-                return {
-                    group,
-                    cumulativeTotal,
-                    judgesWhoScoredCount,
-                    averageScore,
-                    percentage,
-                    judgeBreakdown,
-                    mechanicBreakdown,
-                    revealed: isGroupRevealed(group.id)
-                };
-            });
-
-            const rankedStats = [...rawStats].sort((a, b) => {
-                if (b.averageScore !== a.averageScore) return b.averageScore - a.averageScore;
-                return b.cumulativeTotal - a.cumulativeTotal;
-            });
-
-            const displayStats = [...rawStats];
-            if (displayStats.some(s => s.revealed)) {
-                displayStats.sort((a, b) => {
-                    if (a.revealed !== b.revealed) return a.revealed ? -1 : 1;
-                    if (a.revealed && b.revealed) {
-                        if (b.averageScore !== a.averageScore) return b.averageScore - a.averageScore;
-                        return b.cumulativeTotal - a.cumulativeTotal;
-                    }
-                    return 0;
-                });
-            }
-
-            return { totalMax, rankedStats, groupStats: displayStats };
-        }
-
-        function formatNum(n) {
-            if (n === null || n === undefined || isNaN(n)) return '—';
-            return Number.isInteger(n) ? n.toString() : n.toFixed(2);
-        }
-
+// ... existing code ... -->
         function renderScoreboardView() {
             updateHeaderSummaryOnly();
             const printTs = document.getElementById('printTimestamp');
@@ -3655,336 +2163,13 @@
 
             const { totalMax, rankedStats, groupStats } = computeAnalytics();
 
-            document.getElementById('scoreboardEventTitle').textContent = appState.eventTitle || 'RNJ Holiday Scoreboard';
+            document.getElementById('scoreboardEventTitle').textContent = appState.eventTitle || 'Online Scoring System';
             document.getElementById('scoreboardMetaSummary').textContent =
                 `${appState.groups.length} Participating Groups • ${appState.judges.length} Judges • ${totalMax} Max Points`;
-
-            const revealedCount = appState.groups.filter(g => isGroupRevealed(g.id)).length;
-            document.getElementById('revealedTeamsCounter').textContent = `${revealedCount} of ${appState.groups.length} Teams Revealed`;
-
-            const submittedJudgesCount = appState.judges.filter(j => Boolean(appState.submissionMeta?.[j.id]?.submitted)).length;
-            document.getElementById('liveSubmissionSummaryBadge').textContent =
-                `${submittedJudgesCount} of ${appState.judges.length} Judges Submitted`;
-
-            const judgeStatusList = document.getElementById('scoreboardJudgeStatusList');
-            if (appState.judges.length === 0) {
-                judgeStatusList.innerHTML = `<span style="font-size:0.8rem;color:var(--ink-500);">No judges configured yet.</span>`;
-            } else {
-                judgeStatusList.innerHTML = appState.judges.map(j => {
-                    const meta = appState.submissionMeta?.[j.id];
-                    const isSubmitted = Boolean(meta?.submitted);
-                    const accessCode = getJudgeAccessCode(appState.eventId, j.id);
-                    const scoredCount = appState.groups.filter(g => isGroupScoredByJudge(j.id, g.id)).length;
-                    return `<span class="badge ${isSubmitted ? 'badge-holly' : 'badge-muted'}" style="padding:6px 11px;">
-                        <strong>${escapeHTML(j.name)}</strong> (${accessCode}) — ${isSubmitted ? 'Submitted' : `Pending (${scoredCount}/${appState.groups.length})`}
-                    </span>`;
-                }).join('');
-            }
-
-            switchScoreboardTab(currentScoreboardTab);
-
-            // 1. Podium Reveal Stage (2nd Left, 1st Center, 3rd Right)
-            const podiumEl = document.getElementById('podiumContainer');
-            const tbodyEl = document.getElementById('leaderboardTableBody');
-
-            if (rankedStats.length === 0) {
-                podiumEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:rgba(255,253,248,0.75);">Add participating groups and scores to unveil the Holiday Podium!</div>`;
-                tbodyEl.innerHTML = `<tr><td colspan="7" style="padding:32px;text-align:center;color:var(--ink-500);">No groups available. Configure groups in Setup & Mechanics.</td></tr>`;
-            } else {
-                const podiumSlots = [
-                    { rank: 2, stat: rankedStats[1] || null, title: '2nd Place • Silver Holly', btnLabel: 'Reveal 2nd Place', cardClass: 'podium-2nd', starIcon: '❄️' },
-                    { rank: 1, stat: rankedStats[0] || null, title: '1st Place • Grand Champion', btnLabel: 'Reveal 1st Place', cardClass: 'podium-1st', starIcon: '★' },
-                    { rank: 3, stat: rankedStats[2] || null, title: '3rd Place • Bronze Star', btnLabel: 'Reveal 3rd Place', cardClass: 'podium-3rd', starIcon: '✦' }
-                ];
-
-                podiumEl.innerHTML = podiumSlots.map(slot => {
-                    if (!slot.stat) {
-                        return `<div class="podium-slot-hidden"><div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;color:var(--gold-400);">${slot.title}</div><div style="margin:24px 0;font-size:0.84rem;opacity:0.7;">Awaiting 3+ teams</div></div>`;
-                    }
-                    const isRevealed = isPodiumRankRevealed(slot.rank);
-                    if (!isRevealed) {
-                        return `
-                            <div class="podium-slot-hidden">
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                                    <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--gold-400);">${slot.starIcon} ${slot.title}</span>
-                                    <span class="badge badge-gold font-mono">#${slot.rank}</span>
-                                </div>
-                                <div style="text-align:center;padding:22px 0;">
-                                    <div class="font-display" style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:rgba(243,210,102,0.16);border:1px solid rgba(243,210,102,0.4);color:var(--gold-400);font-size:1.45rem;font-weight:900;margin-bottom:8px;">???</div>
-                                    <div style="font-size:0.8rem;color:rgba(255,253,248,0.82);font-weight:600;">Hidden Winner</div>
-                                </div>
-                                <button type="button" data-action="reveal-podium-rank" data-rank="${slot.rank}" class="btn btn-gold no-print" style="width:100%;">
-                                    <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
-                                    <span>${slot.btnLabel}</span>
-                                </button>
-                            </div>
-                        `;
-                    }
-                    return `
-                        <div class="podium-slot-revealed ${slot.cardClass} score-revealed-anim">
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                                <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--crimson-700);">${slot.starIcon} ${slot.title}</span>
-                                <span class="badge badge-pine">#${slot.rank}</span>
-                            </div>
-                            <div style="margin:14px 0;">
-                                <h3 class="font-display" style="margin:0;font-size:1.3rem;font-weight:900;color:var(--pine-950);">${escapeHTML(slot.stat.group.name)}</h3>
-                                <p style="margin:3px 0 0 0;font-size:0.78rem;color:var(--ink-500);">${escapeHTML(slot.stat.group.subtitle || 'Participating Group')}</p>
-                            </div>
-                            <div style="padding-top:12px;border-top:1px solid var(--border-warm);display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                                <div>
-                                    <strong style="font-size:1.45rem;font-weight:900;color:var(--crimson-600);">${formatNum(slot.stat.averageScore)}</strong>
-                                    <span style="font-size:0.78rem;font-weight:700;color:var(--ink-500);">/ ${totalMax} avg</span>
-                                </div>
-                                <div style="display:flex;align-items:center;gap:6px;">
-                                    <span class="badge badge-gold">${slot.stat.percentage.toFixed(1)}%</span>
-                                    <button type="button" data-action="reveal-podium-rank" data-rank="${slot.rank}" class="btn-icon no-print" title="Hide Podium Slot">
-                                        <i data-lucide="eye-off" style="width:14px;height:14px;"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                // 2. Complete Standings Table (Masked by default)
-                tbodyEl.innerHTML = groupStats.map((stat, idx) => {
-                    if (!stat.revealed) {
-                        return `
-                            <tr>
-                                <td><span class="index-chip" style="background:#ece6d8;color:var(--ink-500);">?</span></td>
-                                <td>
-                                    <strong style="display:block;color:var(--pine-950);">${escapeHTML(stat.group.name)}</strong>
-                                    ${stat.group.subtitle ? `<span style="font-size:0.76rem;color:var(--ink-500);">${escapeHTML(stat.group.subtitle)}</span>` : ''}
-                                </td>
-                                <td style="text-align:center;"><span class="badge badge-muted">${stat.judgesWhoScoredCount} / ${appState.judges.length}</span></td>
-                                <td style="text-align:right;"><span class="badge badge-muted font-mono">••• pts</span></td>
-                                <td style="text-align:right;"><span class="badge badge-muted font-mono">•••</span></td>
-                                <td style="text-align:right;"><span class="font-mono" style="color:var(--ink-500);font-weight:700;">••.%</span></td>
-                                <td class="no-print" style="text-align:right;">
-                                    <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}" class="btn btn-sm btn-crimson">
-                                        <i data-lucide="eye" style="width:14px;height:14px;"></i>
-                                        <span>Reveal Score</span>
-                                    </button>
-                                </td>
-                            </tr>
-                        `;
-                    }
-
-                    return `
-                        <tr class="score-revealed-anim">
-                            <td><span class="index-chip ${idx === 0 ? 'badge-gold' : ''}">#${idx + 1}</span></td>
-                            <td>
-                                <strong style="display:block;color:var(--pine-950);">${escapeHTML(stat.group.name)}</strong>
-                                ${stat.group.subtitle ? `<span style="font-size:0.76rem;color:var(--ink-500);">${escapeHTML(stat.group.subtitle)}</span>` : ''}
-                            </td>
-                            <td style="text-align:center;"><span class="badge badge-holly">${stat.judgesWhoScoredCount} / ${appState.judges.length}</span></td>
-                            <td style="text-align:right;font-weight:700;">${formatNum(stat.cumulativeTotal)} pts</td>
-                            <td style="text-align:right;font-weight:900;font-size:1rem;color:var(--crimson-600);">${formatNum(stat.averageScore)}</td>
-                            <td style="text-align:right;">
-                                <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
-                                    <div class="progress-track" style="width:68px;height:7px;">
-                                        <div class="candy-cane-bar" style="width:${Math.min(100, stat.percentage)}%;"></div>
-                                    </div>
-                                    <strong style="font-size:0.78rem;">${stat.percentage.toFixed(1)}%</strong>
-                                </div>
-                            </td>
-                            <td class="no-print" style="text-align:right;">
-                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}" class="btn btn-sm btn-ivory">
-                                    <i data-lucide="eye-off" style="width:14px;height:14px;"></i>
-                                    <span>Hide</span>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-
-            // 3. Scores per Group (By Judge)
-            const perGroupContainer = document.getElementById('perGroupCardsContainer');
-            perGroupContainer.innerHTML = groupStats.map((stat, idx) => {
-                if (!stat.revealed) {
-                    return `
-                        <div class="card card-padded" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
-                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-                                <div>
-                                    <span class="badge badge-muted">Hidden Score</span>
-                                    <h3 style="margin:6px 0 2px;font-size:1.05rem;font-weight:900;color:var(--pine-950);">${escapeHTML(stat.group.name)}</h3>
-                                    ${stat.group.subtitle ? `<p class="card-subtitle">${escapeHTML(stat.group.subtitle)}</p>` : ''}
-                                </div>
-                                <span class="badge badge-holly">${stat.judgesWhoScoredCount} / ${appState.judges.length} Judges</span>
-                            </div>
-                            <div style="padding-top:12px;border-top:1px solid var(--border-warm);display:flex;align-items:center;justify-content:space-between;">
-                                <span style="font-size:0.78rem;color:var(--ink-500);">Click to unveil judge scores</span>
-                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}" class="btn btn-sm btn-crimson">Reveal Score</button>
-                            </div>
-                        </div>
-                    `;
-                }
-                return `
-                    <div class="card score-revealed-anim">
-                        <div class="card-header">
-                            <div>
-                                <div style="display:flex;align-items:center;gap:8px;">
-                                    <span class="badge badge-gold">Rank #${idx + 1}</span>
-                                    <h3 class="card-title">${escapeHTML(stat.group.name)}</h3>
-                                </div>
-                                ${stat.group.subtitle ? `<p class="card-subtitle">${escapeHTML(stat.group.subtitle)}</p>` : ''}
-                            </div>
-                            <div style="display:flex;align-items:center;gap:10px;">
-                                <div style="text-align:right;">
-                                    <strong style="font-size:1.15rem;color:var(--crimson-600);">${formatNum(stat.averageScore)} avg</strong>
-                                    <span style="display:block;font-size:0.72rem;color:var(--ink-500);">Total: ${formatNum(stat.cumulativeTotal)} pts</span>
-                                </div>
-                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}" class="btn-icon no-print" title="Hide Score">
-                                    <i data-lucide="eye-off" style="width:16px;height:16px;"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="list-divide">
-                            ${stat.judgeBreakdown.map(jb => `
-                                <div style="padding:13px 20px;">
-                                    <div style="display:flex;align-items:center;justify-content:space-between;">
-                                        <div>
-                                            <strong style="font-size:0.88rem;color:var(--pine-950);">${escapeHTML(jb.judge.name)}</strong>
-                                            ${jb.judge.role ? `<span style="font-size:0.76rem;color:var(--ink-500);margin-left:6px;">• ${escapeHTML(jb.judge.role)}</span>` : ''}
-                                        </div>
-                                        ${jb.scored
-                                            ? `<span class="badge badge-holly">${formatNum(jb.total)} / ${totalMax}</span>`
-                                            : `<span style="font-size:0.76rem;color:var(--ink-500);font-style:italic;">Not yet scored</span>`
-                                        }
-                                    </div>
-                                    ${jb.remarks ? `<p style="margin:6px 0 0 0;padding:7px 11px;border-radius:9px;background:var(--gold-100);font-size:0.78rem;color:var(--ink-700);font-style:italic;">"${escapeHTML(jb.remarks)}"</p>` : ''}
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            // 4. Group Scores per Mechanic
-            const matrixHead = document.getElementById('mechanicMatrixHead');
-            const matrixBody = document.getElementById('mechanicMatrixBody');
-            const expandableCards = document.getElementById('mechanicExpandableCards');
-
-            if (groupStats.length === 0 || appState.mechanics.length === 0) {
-                matrixHead.innerHTML = '';
-                matrixBody.innerHTML = `<tr><td style="padding:28px;text-align:center;color:var(--ink-500);">Add mechanics and groups to view the criteria breakdown.</td></tr>`;
-                expandableCards.innerHTML = '';
-            } else {
-                matrixHead.innerHTML = `
-                    <tr>
-                        <th>Group / Team</th>
-                        ${appState.mechanics.map(m => `<th style="text-align:right;">${escapeHTML(m.name)} (Max ${m.maxPoints})</th>`).join('')}
-                        <th style="text-align:right;">Avg Total (${totalMax})</th>
-                        <th class="no-print" style="text-align:right;">Action</th>
-                    </tr>
-                `;
-
-                matrixBody.innerHTML = groupStats.map((stat, idx) => {
-                    if (!stat.revealed) {
-                        return `
-                            <tr>
-                                <td><strong>? ${escapeHTML(stat.group.name)}</strong></td>
-                                ${stat.mechanicBreakdown.map(() => `<td style="text-align:right;font-family:monospace;color:var(--ink-500);">•••</td>`).join('')}
-                                <td style="text-align:right;font-family:monospace;color:var(--ink-500);">•••</td>
-                                <td class="no-print" style="text-align:right;">
-                                    <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}" class="btn btn-sm btn-pine">Reveal</button>
-                                </td>
-                            </tr>
-                        `;
-                    }
-                    return `
-                        <tr class="score-revealed-anim">
-                            <td><strong style="color:var(--crimson-600);">#${idx + 1}</strong> <strong>${escapeHTML(stat.group.name)}</strong></td>
-                            ${stat.mechanicBreakdown.map(mb => `<td style="text-align:right;font-weight:700;">${mb.count > 0 ? formatNum(mb.average) : '—'}</td>`).join('')}
-                            <td style="text-align:right;font-weight:900;color:var(--crimson-600);">${formatNum(stat.averageScore)}</td>
-                            <td class="no-print" style="text-align:right;">
-                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}" class="btn btn-sm btn-ivory">Hide</button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-
-                expandableCards.innerHTML = groupStats.map((stat, idx) => {
-                    if (!stat.revealed) {
-                        return `
-                            <div class="card card-padded" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                                <div>
-                                    <strong style="color:var(--pine-950);">${escapeHTML(stat.group.name)}</strong>
-                                    <span style="font-size:0.78rem;color:var(--ink-500);margin-left:8px;">(${stat.judgesWhoScoredCount} of ${appState.judges.length} judges scored — Hidden)</span>
-                                </div>
-                                <button type="button" data-action="toggle-reveal-group" data-id="${stat.group.id}" class="btn btn-sm btn-pine no-print">Reveal Score</button>
-                            </div>
-                        `;
-                    }
-                    return `
-                        <details class="card score-revealed-anim" ${idx === 0 ? 'open' : ''}>
-                            <summary style="padding:16px 22px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:800;color:var(--pine-950);">
-                                <span>#${idx + 1} ${escapeHTML(stat.group.name)} (${stat.judgesWhoScoredCount}/${appState.judges.length} Judges)</span>
-                                <span style="color:var(--crimson-600);">${formatNum(stat.averageScore)} / ${totalMax} avg</span>
-                            </summary>
-                            <div class="table-wrap" style="border-top:1px solid var(--border-warm);">
-                                <table class="rnj-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Scoring Mechanic</th>
-                                            <th style="text-align:right;">Max</th>
-                                            ${appState.judges.map(j => `<th style="text-align:right;">${escapeHTML(j.name)}</th>`).join('')}
-                                            <th style="text-align:right;">Mechanic Avg</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        ${stat.mechanicBreakdown.map(mb => `
-                                            <tr>
-                                                <td><strong>${escapeHTML(mb.mechanic.name)}</strong></td>
-                                                <td style="text-align:right;color:var(--ink-500);">${mb.mechanic.maxPoints}</td>
-                                                ${mb.perJudge.map(pj => `<td style="text-align:right;">${pj.score !== null ? formatNum(pj.score) : '—'}</td>`).join('')}
-                                                <td style="text-align:right;font-weight:900;color:var(--crimson-600);">${mb.count > 0 ? formatNum(mb.average) : '—'}</td>
-                                            </tr>
-                                        `).join('')}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </details>
-                    `;
-                }).join('');
-            }
-
-            refreshIcons();
-        }
-
-        // =====================================================================
-        // 10. CSV EXPORT
-        // =====================================================================
-        function exportToCSV() {
-            const { totalMax, rankedStats } = computeAnalytics();
-            if (rankedStats.length === 0) {
-                showToast('No group data available to export.', 'error');
-                return;
-            }
-            const headers = [
-                'Rank', 'Group Name', 'Subtitle', 'Judges Scored', 'Cumulative Score', 'Average Score', 'Max Possible', 'Percentage (%)',
-                ...appState.mechanics.map(m => `${m.name} (Avg / ${m.maxPoints})`),
-                ...appState.judges.map(j => `${j.name} Total`)
-            ];
-            const rows = rankedStats.map((stat, idx) => [
-                idx + 1,
-                `"${stat.group.name.replace(/"/g, '""')}"`,
-                `"${(stat.group.subtitle || '').replace(/"/g, '""')}"`,
-                `${stat.judgesWhoScoredCount}/${appState.judges.length}`,
-                formatNum(stat.cumulativeTotal),
-                formatNum(stat.averageScore),
-                totalMax,
-                stat.percentage.toFixed(2),
-                ...stat.mechanicBreakdown.map(mb => mb.count > 0 ? formatNum(mb.average) : '0'),
-                ...stat.judgeBreakdown.map(jb => jb.scored ? formatNum(jb.total) : 'N/A')
-            ]);
-            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
+// ... existing code ... -->
             const link = document.createElement('a');
             link.href = url;
-            const safeTitle = (appState.eventTitle || 'rnj_holiday_scoreboard').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+            const safeTitle = (appState.eventTitle || 'online_scoring_system').toLowerCase().replace(/[^a-z0-9]+/g, '_');
             link.download = `${safeTitle}_results.csv`;
             document.body.appendChild(link);
             link.click();
@@ -3992,75 +2177,11 @@
             URL.revokeObjectURL(url);
             showToast('CSV exported successfully!');
         }
-
-        // =====================================================================
-        // 11. EVENT LISTENERS & SYNCHRONOUS BOOTSTRAP
-        // =====================================================================
-        function bindAllEventListeners() {
-            document.getElementById('confirmProceedBtn').addEventListener('click', () => {
-                if (typeof confirmCallback === 'function') confirmCallback();
-                closeConfirmModal();
-            });
-
-            document.getElementById('eventTitleInput').addEventListener('input', (e) => {
-                appState.eventTitle = e.target.value.trim() || 'Untitled Holiday Event';
-                saveState(true);
-                flashBadge('eventTitleSavedBadge');
-            });
-
-            document.getElementById('form-mechanic').addEventListener('submit', handleMechanicSubmit);
-            document.getElementById('form-group').addEventListener('submit', handleGroupSubmit);
-            document.getElementById('form-judge').addEventListener('submit', handleJudgeSubmit);
-            document.getElementById('judgeAccessForm').addEventListener('submit', handleJudgeAccessSubmit);
-            document.getElementById('scoringBallotForm').addEventListener('submit', handleSaveGroupScoreSubmit);
-
-            document.getElementById('activeJudgeSelect').addEventListener('change', (e) => {
-                activeJudgeId = (isJudgePortalMode && portalLockedJudgeId) ? portalLockedJudgeId : e.target.value;
-                renderJudgeView();
-            });
-
-            document.getElementById('ballotCriteriaInputs').addEventListener('input', (e) => {
-                const target = e.target;
-                if (target.dataset.mechSlider) {
-                    const numInput = document.getElementById(`input-mech-${target.dataset.mechSlider}`);
-                    if (numInput) numInput.value = target.value;
-                    updateLiveBallotTotal();
-                } else if (target.dataset.mechInput) {
-                    const slider = document.querySelector(`[data-mech-slider="${target.dataset.mechInput}"]`);
-                    if (slider) slider.value = target.value || 0;
-                    updateLiveBallotTotal();
-                }
-            });
-
-            document.addEventListener('click', (e) => {
-                const actionEl = e.target.closest('[data-action]');
-                if (!actionEl) return;
-                const action = actionEl.dataset.action;
-                const id = actionEl.dataset.id;
-
-                switch (action) {
-                    case 'toggle-snow': toggleSnowfall(); break;
-                    case 'switch-view': switchView(actionEl.dataset.view); break;
-                    case 'switch-sb-tab': switchScoreboardTab(actionEl.dataset.tab); break;
-                    case 'open-firebase-modal': openFirebaseConfigModal(); break;
-                    case 'close-firebase-modal': closeFirebaseConfigModal(); break;
-                    case 'save-firebase-config': saveCustomFirebaseConfig(); break;
-                    case 'clear-firebase-config': clearCustomFirebaseConfig(); break;
-                    case 'open-judge-access': openJudgeAccessModal(); break;
-                    case 'close-judge-access': closeJudgeAccessModal(); break;
-                    case 'exit-judge-portal': exitJudgePortalMode(); break;
-                    case 'close-confirm': closeConfirmModal(); break;
-                    case 'open-share-links': openShareLinksModal(); break;
-                    case 'close-share-links': closeShareLinksModal(); break;
-                    case 'copy-all-invites': copyAllJudgeInvites(); break;
-                    case 'open-import-ballot': openImportBallotModal(); break;
-                    case 'close-import-ballot': closeImportBallotModal(); break;
-                    case 'process-import-ballot': processImportedBallotFromModal(); break;
-                    case 'copy-backup-receipt': copyBackupSubmissionCode(); break;
-                    case 'close-submitted-modal': closeJudgeSubmittedModal(); break;
+// ... existing code ... -->
                     case 'load-sample-data':
                         openConfirmModal('Load Sample Holiday Competition Data?', 'This will replace your current mechanics, groups, judges, and scores with a sample dataset.', async () => {
                             const currentRoomId = appState.eventId || generateEventId();
+                            deletedJudgeIds.clear();
                             appState = ensureStateDefaults(JSON.parse(JSON.stringify(defaultSampleState)));
                             appState.eventId = currentRoomId;
                             activeJudgeId = appState.judges[0]?.id || null;
@@ -4073,19 +2194,21 @@
                                     await syncJudgeSubmissionToCloud(j.id, Boolean(appState.submissionMeta?.[j.id]?.submitted));
                                 }
                             }
-                            showToast('Holiday sample data loaded!');
+                            showToast('Sample data loaded!');
                         });
                         break;
                     case 'reset-all-data':
                         openConfirmModal('Start New Event / Reset All?', 'This will generate a fresh Event Room ID and clear all mechanics, groups, judges, and scores.', async () => {
+                            deletedJudgeIds.clear();
                             appState = ensureStateDefaults({
                                 eventId: generateEventId(),
-                                eventTitle: 'New RNJ Holiday Event',
+                                eventTitle: 'New Competition Event',
                                 mechanics: [],
                                 groups: [],
                                 judges: [],
                                 scores: {},
                                 submissionMeta: {},
+                                deletedJudgeIds: [],
                                 revealedGroups: {},
                                 revealedPodium: { 1: false, 2: false, 3: false }
                             });
@@ -4098,52 +2221,4 @@
                             showToast(`Created new event room (${appState.eventId}).`);
                         });
                         break;
-                    case 'reveal-podium-rank': revealPodiumRank(parseInt(actionEl.dataset.rank, 10), actionEl); break;
-                    case 'reveal-all-podium': setAllPodiumRevealed(true, actionEl); break;
-                    case 'hide-all-podium': setAllPodiumRevealed(false); break;
-                    case 'toggle-reveal-group': toggleGroupScoreReveal(id, actionEl); break;
-                    case 'reveal-all-scores': setAllGroupsRevealed(true, actionEl); break;
-                    case 'hide-all-scores': setAllGroupsRevealed(false); break;
-                    case 'cancel-edit-mechanic': cancelEditMechanic(); break;
-                    case 'edit-mechanic': editMechanic(id); break;
-                    case 'delete-mechanic': deleteMechanic(id); break;
-                    case 'cancel-edit-group': cancelEditGroup(); break;
-                    case 'edit-group': editGroup(id); break;
-                    case 'delete-group': deleteGroup(id); break;
-                    case 'cancel-edit-judge': cancelEditJudge(); break;
-                    case 'edit-judge': editJudge(id); break;
-                    case 'delete-judge': deleteJudge(id); break;
-                    case 'copy-judge-link': copyJudgeShareLink(id); break;
-                    case 'copy-judge-code': copyJudgeAccessCode(id); break;
-                    case 'copy-judge-invite': copySingleJudgeInvite(id); break;
-                    case 'open-judge-portal-direct': previewJudgePortal(id); break;
-                    case 'copy-active-judge-link': copyJudgeShareLink(activeJudgeId); break;
-                    case 'copy-active-judge-code': copyJudgeAccessCode(activeJudgeId); break;
-                    case 'preview-active-judge-portal': previewJudgePortal(activeJudgeId); break;
-                    case 'select-judge-group': activeGroupId = id; renderJudgeView(); break;
-                    case 'clear-current-ballot': clearCurrentBallot(); break;
-                    case 'submit-official-ballot': submitOfficialJudgeBallot(); break;
-                    case 'manual-sync': manualSyncNow(); break;
-                    case 'export-csv': exportToCSV(); break;
-                    case 'print-page': window.print(); break;
-                }
-            });
-        }
-
-        function syncSelections() {
-            if (isJudgePortalMode && portalLockedJudgeId) activeJudgeId = portalLockedJudgeId;
-            else if (!activeJudgeId || !appState.judges.some(j => j.id === activeJudgeId)) activeJudgeId = appState.judges[0]?.id || null;
-            if (!activeGroupId || !appState.groups.some(g => g.id === activeGroupId)) activeGroupId = appState.groups[0]?.id || null;
-        }
-
-        renderSnowfallLayer();
-        bindAllEventListeners();
-        applyPortalChromeVisibility();
-        switchView(currentView);
-        refreshIcons();
-
-        setTimeout(() => { initFirebaseCloud(); }, 0);
-    })();
-    </script>
-</body>
-</html>
+// ... existing code ... -->
